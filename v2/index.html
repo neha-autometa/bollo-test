@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOLLO — Stovetop Moka Pot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  /* BOLLO v1. Concept B: the headline is the poster.
+     One family (Archivo): condensed 62% / 900 for display, normal width 400/600 for text.
+     Grounds: red (hero, order), black (how it works, footer), white (sizes, guide). */
+  :root {
+    --red: #e4002b;        /* white on red 4.8:1 */
+    --red-deep: #b8001f;
+    --black: #0d0d0d;
+    --black-2: #1a1a1a;
+    --black-3: #2b2b2b;
+    --white: #ffffff;
+    --grey-1: #f2f2f2;
+    --grey-line: #d6d6d6;
+    --grey-text: #555555;  /* on white 7.5:1 */
+    --grey-on-black: #bdbdbd; /* on black 10:1 */
+    --r: 4px;
+    --max: 1280px;
+    --pad: clamp(20px, 4vw, 56px);
+    --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; font-family: var(--font); font-size: 17px; line-height: 1.6;
+    color: var(--black); background: var(--white); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+  h1, h2, h3 { margin: 0; font-weight: 900; font-stretch: 62%; line-height: .9; letter-spacing: -.01em; }
+  h2 { font-size: clamp(3rem, 7.4vw, 6.5rem); text-transform: uppercase; }
+  .eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 20px; }
+  .lede { max-width: 52ch; font-size: 1.125rem; margin: 24px 0 0; }
+  section { padding: clamp(80px, 10vw, 144px) 0; }
+
+  /* Buttons: one shape, ink opposite its ground */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+    border: 0; cursor: pointer; text-decoration: none; border-radius: var(--r);
+    font: 700 1rem var(--font); padding: 0 24px; background: var(--black); color: var(--white);
+    transition: background .15s ease, color .15s ease, transform .15s ease;
+  }
+  .btn:hover { background: #333; }
+  .btn:active { transform: translateY(1px); }
+  .btn.ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+  .btn.ghost:hover { background: var(--black); color: var(--white); box-shadow: inset 0 0 0 2px var(--black); }
+  :focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+  .on-red :focus-visible, .on-black :focus-visible { outline-color: var(--white); }
+
+  /* Nav */
+  header.nav { position: sticky; top: 0; z-index: 20; background: var(--red); color: var(--white); }
+  header.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 24px; }
+  .logo { font-weight: 900; font-stretch: 62%; font-size: 1.9rem; letter-spacing: .02em; text-decoration: none; line-height: 1; }
+  nav ul { list-style: none; display: flex; gap: 32px; margin: 0; padding: 0; }
+  nav a { text-decoration: none; font-size: .95rem; font-weight: 600; }
+  nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .nav .btn { min-height: 40px; padding: 0 18px; font-size: .95rem; }
+  @media (max-width: 760px) { nav ul { display: none; } }
+
+  /* Hero */
+  .hero { background: var(--red); color: var(--white); padding: clamp(24px, 4vw, 48px) 0 clamp(56px, 6vw, 80px); overflow: hidden; }
+  .hero .wrap { position: relative; }
+  .hero .eyebrow { margin-bottom: clamp(16px, 2vw, 28px); }
+  .hero { --h1: clamp(3.6rem, 9.8vw, 9rem); --pot: clamp(320px, 29vw, 420px); }
+  .hero-stack { position: relative; }
+  .hero h1 {
+    position: relative; z-index: 1;
+    font-size: var(--h1); line-height: .84; letter-spacing: -.015em; text-transform: uppercase;
+  }
+  .hero h1 em { font-style: normal; }
+  .hero-foot { position: relative; z-index: 3; display: grid; gap: 28px; justify-items: start; margin-top: clamp(28px, 3vw, 44px); }
+  .hero .lede { margin: 0; max-width: 46ch; font-size: 1.15rem; }
+  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero .btn.ghost:hover { background: var(--white); color: var(--red); box-shadow: inset 0 0 0 2px var(--white); }
+
+  /* The pot: one self-contained element ("burner plate"), replaceable later.
+     The red ring keeps clear space between it and the headline it overlaps. */
+  .pot-stage {
+    position: relative; z-index: 2; width: min(86vw, 440px); margin: 36px auto 0;
+    aspect-ratio: 1 / 1; border-radius: 50%;
+    background: var(--black-3); box-shadow: 0 0 0 clamp(12px, 1.4vw, 20px) var(--red); /* lifted so the drawing's dark handle and knob read */
+    display: grid; place-items: center;
+  }
+  .pot-stage svg { width: 68%; height: auto; overflow: visible; transform: translateY(-2%); }
+  .steam path { stroke: #9aa1a6; stroke-width: 3; fill: none; stroke-linecap: round; opacity: 0; animation: steam 4s ease-in-out infinite; }
+  .steam path:nth-child(2) { animation-delay: 1.3s; }
+  .steam path:nth-child(3) { animation-delay: 2.6s; }
+  @keyframes steam {
+    0% { opacity: 0; transform: translateY(10px); }
+    30% { opacity: .8; }
+    100% { opacity: 0; transform: translateY(-26px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .steam path { animation: none; opacity: .6; } html { scroll-behavior: auto; } }
+
+  /* Desktop: four fixed lines. Line 1 runs full width and "HEAT," sits on the burner:
+     the disc's red ring nicks the foot of line 1. Lines 2-4 are short and stay clear of it. */
+  @media (min-width: 1000px) {
+    .hero h1 .ln { display: block; }
+    .hero-stack { min-height: calc(var(--h1) * .78 + var(--pot) + 24px); }
+    .pot-stage { position: absolute; right: 0; top: calc(var(--h1) * .78); width: var(--pot); margin: 0; }
+    .hero-foot { max-width: calc(100% - var(--pot) - 64px); margin-top: calc(var(--h1) * 2.66 - var(--pot) + 16px); } /* pulls the foot up to sit 40px under line 4, left of the disc */
+  }
+
+  /* How it works: the headline's words, now the explanation */
+  .how { background: var(--black); color: var(--white); }
+  .how .lede { color: var(--grey-on-black); }
+  .steps { margin-top: clamp(56px, 7vw, 96px); border-top: 1px solid var(--black-3); }
+  .step {
+    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px 56px; align-items: end;
+    padding: clamp(28px, 3.5vw, 48px) 0; border-bottom: 1px solid var(--black-3);
+  }
+  .step h3 { font-size: clamp(4.5rem, 11vw, 11rem); line-height: .8; text-transform: uppercase; color: var(--red); letter-spacing: -.02em; }
+  .step h3::before { content: counter(step, decimal-leading-zero); counter-increment: step; display: block; font-size: 1rem; font-stretch: 100%; font-weight: 600; letter-spacing: .1em; color: var(--white); line-height: 1; margin-bottom: 16px; }
+  .steps { counter-reset: step; }
+  .step p { margin: 0; color: var(--grey-on-black); max-width: 44ch; font-size: 1.05rem; padding-bottom: 6px; }
+  @media (max-width: 760px) { .step { grid-template-columns: 1fr; } }
+
+  /* Sizes: three pots on one shelf */
+  .sizes { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(56px, 7vw, 96px); border-top: 2px solid var(--black); }
+  .size { display: flex; flex-direction: column; padding: 36px 32px 8px 0; }
+  .size + .size { border-left: 1px solid var(--grey-line); padding-left: 32px; }
+  .size .shelf { display: flex; align-items: flex-end; justify-content: space-between; height: 240px; border-bottom: 2px solid var(--black); margin-bottom: 28px; }
+  .size .num { font-weight: 900; font-stretch: 62%; font-size: 11rem; line-height: .74; color: var(--red); }
+  .size .mini svg { display: block; }
+  .size h3 { font-size: 2.6rem; text-transform: uppercase; }
+  .size .tag { color: var(--grey-text); margin: 8px 0 20px; }
+  .size dl { margin: 0 0 28px; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: .95rem; }
+  .size dt { color: var(--grey-text); }
+  .size dd { margin: 0; text-align: right; font-weight: 600; }
+  .size .btn { margin-top: auto; align-self: flex-start; }
+  @media (max-width: 860px) {
+    .sizes { grid-template-columns: 1fr; }
+    .size, .size + .size { padding: 32px 0; border-left: 0; }
+    .size + .size { border-top: 1px solid var(--grey-line); }
+    .size .shelf { height: 200px; }
+    .size .num { font-size: 9rem; }
+  }
+
+  /* Brewing guide */
+  #guide { border-top: 2px solid var(--black); }
+  .guide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 72px; align-items: start; }
+  .guide-intro { position: sticky; top: 108px; }
+  .guide-controls { display: flex; gap: 10px; margin-top: 28px; }
+  .guide-controls button { font: 600 .9rem var(--font); background: none; border: 2px solid var(--black); border-radius: var(--r); min-height: 44px; padding: 0 16px; cursor: pointer; color: var(--black); }
+  .guide-controls button:hover { background: var(--black); color: var(--white); }
+  .accordion { border-top: 2px solid var(--black); }
+  .acc-item { border-bottom: 1px solid var(--grey-line); }
+  .acc-item h3 { font: inherit; }
+  .acc-btn {
+    width: 100%; display: flex; align-items: center; gap: 20px;
+    background: none; border: 0; padding: 22px 0; cursor: pointer; text-align: left;
+    font: 700 1.2rem/1.3 var(--font); color: var(--black);
+  }
+  .acc-btn .num { font-weight: 900; font-stretch: 62%; font-size: 2.6rem; line-height: 1; color: var(--red); width: 40px; flex: none; }
+  .acc-btn .chev { margin-left: auto; flex: none; width: 28px; height: 28px; position: relative; }
+  .acc-btn .chev::before, .acc-btn .chev::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 2.5px; background: currentColor; transform: translate(-50%, -50%); }
+  .acc-btn .chev::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform .25s ease; }
+  .acc-btn[aria-expanded="true"] .chev::after { transform: translate(-50%, -50%) rotate(0deg); }
+  .acc-btn:hover { color: var(--red-deep); }
+  .acc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  .acc-panel > div { overflow: hidden; }
+  .acc-panel.open { grid-template-rows: 1fr; }
+  .acc-panel p { margin: 0 0 22px 60px; color: var(--grey-text); max-width: 60ch; }
+  .acc-panel .tip { display: block; margin: 0 0 26px 60px; padding: 14px 16px; background: var(--grey-1); border-left: 4px solid var(--red); font-size: .95rem; color: var(--black); max-width: 60ch; }
+  @media (max-width: 860px) {
+    .guide { grid-template-columns: 1fr; gap: 40px; }
+    .guide-intro { position: static; }
+    .acc-panel p, .acc-panel .tip { margin-left: 0; }
+  }
+
+  /* Order: the red returns */
+  .order { background: var(--red); color: var(--white); }
+  .order-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 72px; align-items: start; }
+  .order h2 { font-size: clamp(3.6rem, 9vw, 8.5rem); }
+  form { background: var(--black); color: var(--white); border-radius: var(--r); padding: clamp(24px, 3vw, 40px); display: grid; gap: 20px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 8px; }
+  input, select, textarea {
+    width: 100%; font: 1rem var(--font); color: var(--white); min-height: 48px;
+    background: var(--black-2); border: 1px solid #4a4a4a; border-radius: var(--r); padding: 12px 14px;
+  }
+  textarea { resize: vertical; min-height: 88px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--white); box-shadow: 0 0 0 2px var(--white); }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-size: .9rem; font-weight: 600; margin-bottom: 8px; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .choice { margin: 0; position: relative; }
+  .choice input { position: absolute; inset: 0; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; pointer-events: none; }
+  .choice span {
+    display: block; text-align: center; padding: 12px 8px; border-radius: var(--r);
+    border: 1px solid #4a4a4a; cursor: pointer; font-weight: 700; transition: background .15s ease, color .15s ease;
+  }
+  .choice span small { display: block; font-weight: 400; color: var(--grey-on-black); font-size: .8rem; }
+  .choice input:checked + span { background: var(--white); color: var(--black); border-color: var(--white); }
+  .choice input:checked + span small { color: var(--grey-text); }
+  .choice input:focus-visible + span { box-shadow: 0 0 0 3px var(--red); }
+  .error { color: #ff8a9b; font-size: .85rem; font-weight: 600; margin-top: 6px; }
+  .error:not(:empty)::before { content: "! "; }
+  .invalid { border-color: #ff8a9b !important; }
+  .form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .form-foot small { color: var(--grey-on-black); font-size: .9rem; }
+  form .btn { background: var(--red); }
+  form .btn:hover { background: var(--red-deep); }
+  .success { background: var(--black); color: var(--white); border-radius: var(--r); padding: 48px 36px; }
+  .success svg { width: 64px; height: 64px; margin-bottom: 20px; }
+  .success h3 { font-size: 3.5rem; text-transform: uppercase; margin-bottom: 14px; }
+  .success p { color: var(--grey-on-black); margin: 0 0 28px; max-width: 46ch; }
+  .success .btn.ghost { color: var(--white); }
+  .success .btn.ghost:hover { background: var(--white); color: var(--black); box-shadow: inset 0 0 0 2px var(--white); }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) { .order-grid { grid-template-columns: 1fr; gap: 40px; } .row { grid-template-columns: 1fr; } }
+  @media (max-width: 460px) { .choices { grid-template-columns: 1fr; } }
+
+  footer { background: var(--black); color: var(--grey-on-black); padding: 32px 0; font-size: .95rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  /* v2: interactive cutaway pot replaces the drawing; no card or disc. */
+  .moka { position: relative; z-index: 2; width: min(92vw, 440px); margin: 32px auto 0; }
+  @media (min-width: 1000px) {
+    .hero { --pot: clamp(360px, 31vw, 440px); }
+    .hero-stack { min-height: calc(var(--h1) * .9 + var(--pot) * 1.32); }
+    .moka { position: absolute; right: 0; top: calc(var(--h1) * .9); width: var(--pot); margin: 0; }
+    .hero-foot { margin-top: calc(var(--h1) * 2.46 + 40px - var(--pot) * 1.32); }
+  }
+
+.moka{--al0:#1c1c1c;--al1:#262626;--al2:#333;--al3:#444;--alt:#3a3a3a;--als:#8a8a8a;--edge:#0d0d0d;--water:#3d8bff;--water-top:#8fc0ff;--coffee:#2a160b;--coffee-top:#8a5530;--grounds:#5a3b26;--wet:#25150b;--heat:#ff7a1a;--ink:#fff;
+ display:grid;grid-template-columns:1fr;justify-items:center;gap:8px;color:var(--ink);font-family:inherit}
+.moka-svg{width:100%;height:auto;display:block;overflow:visible}
+.moka path{stroke-linejoin:round}
+.moka .al,.moka .rb{stroke:var(--edge);stroke-width:.5}
+.moka .al[data-t="0"]{fill:var(--al0)}.moka .al[data-t="1"]{fill:var(--al1)}.moka .al[data-t="2"]{fill:var(--al2)}.moka .al[data-t="3"]{fill:var(--al3)}
+.moka .al[data-t="t"]{fill:var(--alt)}.moka .al[data-t="s"]{fill:var(--als)}
+.moka .rb{fill:#111}.moka .rb[data-t="s"]{fill:#2a2a2a}.moka .rb[data-t="t"]{fill:#1a1a1a}
+.moka .hb{fill:#111;stroke:#000;stroke-width:.5}.moka .hb[data-t="t"]{fill:#1b1b1b}
+.moka .hp{fill:#222;stroke:#000;stroke-width:.5}
+.moka .glow .hp[data-t="t"]{fill:color-mix(in srgb,#222 calc(100% - var(--h,0) * 100%),var(--heat))}
+.moka .ring{fill:none;stroke:color-mix(in srgb,#444 calc(100% - var(--h,0) * 100%),#ffd08a);stroke-width:.8}
+.moka .halo{fill:#000;opacity:.35;filter:blur(8px)}
+.moka .water.sect{fill:var(--water)}.moka .water.top{fill:var(--water-top)}
+.moka .coffee.sect{fill:var(--coffee)}.moka .coffee.top{fill:var(--coffee-top)}
+.moka .grounds.sect,.moka .grounds.top{fill:var(--grounds)}.moka .grounds.wet{fill:var(--wet)}
+.moka .grounds.top[data-wet]{fill:var(--wet)}
+.moka-row{display:flex;align-items:center;gap:16px;width:100%;justify-content:center}
+.moka-dial{position:relative;width:96px;height:96px;flex:none;border-radius:50%;cursor:grab;touch-action:none;outline:none}
+.moka-dial:focus-visible{box-shadow:0 0 0 3px var(--ink)}
+.moka-dial svg{width:100%;height:100%;display:block}
+.moka-dial .d-face{fill:#0d0d0d;stroke:#333;stroke-width:1}
+.moka-dial .d-arc{fill:none;stroke:var(--heat);stroke-width:6;stroke-linecap:round}
+.moka-dial .d-knob{fill:#262626;stroke:#555;stroke-width:1}
+.moka-dial .d-ptr{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.moka-dial-label{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:.75rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.moka-readout{font-variant-numeric:tabular-nums;font-size:1rem;line-height:1.35;min-width:13ch}
+.moka-readout b{display:block;font-size:1.6rem;font-weight:800}
+
+</style>
+</head>
+<body>
+
+<header class="nav on-red">
+  <div class="wrap">
+    <a href="#top" class="logo">BOLLO</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#sizes">Sizes</a></li>
+        <li><a href="#guide">Brewing guide</a></li>
+      </ul>
+    </nav>
+    <a href="#order" class="btn">Order</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero on-red">
+    <div class="wrap">
+      <p class="eyebrow">Stovetop moka pot</p>
+      <div class="hero-stack">
+      <h1><span class="ln">Coffee made by <em>heat</em>,</span> <span class="ln">pressure and</span> <span class="ln">a little</span> <span class="ln">patience.</span></h1>
+
+      <!-- POT SLOT: interactive cutaway (built by figure/build.mjs) -->
+      <div class="moka" id="pot" data-slot="pot"><svg class="moka-svg" viewBox="0 0 420 470" role="img" aria-label="Cutaway moka pot on a hotplate: water in the base, the funnel of grounds above it, and the collector on top, cut open so you can see the water rise and the coffee fill the top.">
+<g><ellipse class="halo" cx="210.0" cy="410.7" rx="165.2" ry="72.4"/><path class="hb" data-t="1" d="M54.3 387.7L54.3 404.7A155.7 68.3 0 0 0 365.7 404.7L365.7 387.7Z"/><path class="hb" data-t="t" d="M320.1 436L310.1 440L299.3 443.6L287.9 446.8L275.8 449.6L263.3 451.8L250.3 453.6L237 454.9L223.6 455.7L210 456L196.4 455.7L183 454.9L169.7 453.6L156.7 451.8L144.2 449.6L132.1 446.8L120.7 443.6L109.9 440L99.9 436L90.7 431.6L82.4 426.8L75.1 421.8L68.9 416.5L63.7 411L59.6 405.4L56.6 399.5L54.9 393.6L54.3 387.7L54.9 381.7L56.6 375.8L59.6 370L63.7 364.3L68.9 358.8L75.1 353.6L82.4 348.5L90.7 343.8L99.9 339.4L109.9 335.4L120.7 331.8L132.1 328.6L144.2 325.8L156.7 323.5L169.7 321.7L183 320.5L196.4 319.7L210 319.4L223.6 319.7L237 320.5L250.3 321.7L263.3 323.5L275.8 325.8L287.9 328.6L299.3 331.8L310.1 335.4L320.1 339.4L329.3 343.8L337.6 348.5L344.9 353.6L351.1 358.8L356.3 364.3L360.4 370L363.4 375.8L365.1 381.7L365.7 387.7L365.1 393.6L363.4 399.5L360.4 405.4L356.3 411L351.1 416.5L344.9 421.8L337.6 426.8L329.3 431.6Z"/><g class="glow"><path class="hp" data-t="1" d="M68.4 375.0L68.4 387.7A141.6 62.1 0 0 0 351.6 387.7L351.6 375.0Z"/><path class="hp" data-t="t" d="M310.1 418.8L301 422.5L291.2 425.8L280.8 428.7L269.8 431.2L258.4 433.3L246.6 434.9L234.6 436.1L222.3 436.8L210 437L197.7 436.8L185.4 436.1L173.4 434.9L161.6 433.3L150.2 431.2L139.2 428.7L128.8 425.8L119 422.5L109.9 418.8L101.6 414.9L94 410.6L87.4 406L81.7 401.2L77 396.2L73.3 391L70.6 385.7L69 380.4L68.4 375L69 369.6L70.6 364.2L73.3 358.9L77 353.7L81.7 348.7L87.4 343.9L94 339.4L101.6 335.1L109.9 331.1L119 327.4L128.8 324.1L139.2 321.2L150.2 318.7L161.6 316.6L173.4 315L185.4 313.8L197.7 313.1L210 312.9L222.3 313.1L234.6 313.8L246.6 315L258.4 316.6L269.8 318.7L280.8 321.2L291.2 324.1L301 327.4L310.1 331.1L318.4 335.1L326 339.4L332.6 343.9L338.3 348.7L343 353.7L346.7 358.9L349.4 364.2L351 369.6L351.6 375L351 380.4L349.4 385.7L346.7 391L343 396.2L338.3 401.2L332.6 406L326 410.6L318.4 414.9Z"/></g><path class="ring" d="M246.7 391.1L243.4 392.4L239.8 393.6L236 394.7L231.9 395.6L227.8 396.3L223.4 396.9L219 397.4L214.5 397.6L210 397.7L205.5 397.6L201 397.4L196.6 396.9L192.2 396.3L188.1 395.6L184 394.7L180.2 393.6L176.6 392.4L173.3 391.1L170.2 389.6L167.5 388L165 386.3L163 384.6L161.2 382.7L159.9 380.9L158.9 378.9L158.3 376.9L158.1 375L158.3 373L158.9 371L159.9 369.1L161.2 367.2L163 365.3L165 363.6L167.5 361.9L170.2 360.3L173.3 358.9L176.6 357.5L180.2 356.3L184 355.3L188.1 354.3L192.2 353.6L196.6 353L201 352.6L205.5 352.3L210 352.2L214.5 352.3L219 352.6L223.4 353L227.8 353.6L231.9 354.3L236 355.3L239.8 356.3L243.4 357.5L246.7 358.9L249.8 360.3L252.5 361.9L255 363.6L257 365.3L258.8 367.2L260.1 369.1L261.1 371L261.7 373L261.9 375L261.7 376.9L261.1 378.9L260.1 380.9L258.8 382.7L257 384.6L255 386.3L252.5 388L249.8 389.6Z"/><path class="ring" d="M270.1 401.3L264.6 403.5L258.7 405.5L252.5 407.2L245.9 408.7L239.1 410L232 410.9L224.7 411.6L217.4 412.1L210 412.2L202.6 412.1L195.3 411.6L188 410.9L180.9 410L174.1 408.7L167.5 407.2L161.3 405.5L155.4 403.5L149.9 401.3L144.9 398.9L140.4 396.3L136.4 393.6L133 390.7L130.2 387.7L128 384.6L126.3 381.4L125.4 378.2L125.1 375L125.4 371.7L126.3 368.5L128 365.3L130.2 362.2L133 359.2L136.4 356.3L140.4 353.6L144.9 351L149.9 348.6L155.4 346.4L161.3 344.5L167.5 342.7L174.1 341.2L180.9 340L188 339L195.3 338.3L202.6 337.9L210 337.7L217.4 337.9L224.7 338.3L232 339L239.1 340L245.9 341.2L252.5 342.7L258.7 344.5L264.6 346.4L270.1 348.6L275.1 351L279.6 353.6L283.6 356.3L287 359.2L289.8 362.2L292 365.3L293.7 368.5L294.6 371.7L294.9 375L294.6 378.2L293.7 381.4L292 384.6L289.8 387.7L287 390.7L283.6 393.6L279.6 396.3L275.1 398.9Z"/><path class="ring" d="M293.4 411.5L285.8 414.6L277.7 417.3L269 419.8L259.9 421.8L250.3 423.6L240.5 424.9L230.5 425.9L220.3 426.5L210 426.7L199.7 426.5L189.5 425.9L179.5 424.9L169.7 423.6L160.1 421.8L151 419.8L142.3 417.3L134.2 414.6L126.6 411.5L119.6 408.2L113.4 404.6L107.8 400.8L103.1 396.8L99.1 392.7L96 388.4L93.8 383.9L92.5 379.5L92 375L92.5 370.5L93.8 366L96 361.6L99.1 357.3L103.1 353.1L107.8 349.1L113.4 345.3L119.6 341.7L126.6 338.4L134.2 335.3L142.3 332.6L151 330.2L160.1 328.1L169.7 326.4L179.5 325L189.5 324L199.7 323.4L210 323.2L220.3 323.4L230.5 324L240.5 325L250.3 326.4L259.9 328.1L269 330.2L277.7 332.6L285.8 335.3L293.4 338.4L300.4 341.7L306.6 345.3L312.2 349.1L316.9 353.1L320.9 357.3L324 361.6L326.2 366L327.5 370.5L328 375L327.5 379.5L326.2 383.9L324 388.4L320.9 392.7L316.9 396.8L312.2 400.8L306.6 404.6L300.4 408.2Z"/></g>
+<g><path class="al" data-t="0" d="M146.1 232.4L210 220.8L210 323.5L135.6 337Z"/><path class="al" data-t="1" d="M210 220.8L273.9 232.4L284.4 337L210 323.5Z"/><path class="al" data-t="1" d="M210 198.3L220.9 198.6L220.9 224L210 223.7Z"/><path class="al" data-t="1" d="M199.1 198.6L210 198.3L210 223.7L199.1 224Z"/><path class="al" data-t="1" d="M220.9 198.6L231.7 199.5L231.7 225L220.9 224Z"/><path class="al" data-t="1" d="M188.3 199.5L199.1 198.6L199.1 224L188.3 225Z"/><path class="al" data-t="t" d="M135.6 402.3L104.8 369.7L135.6 337L210 323.5L284.4 337L315.2 369.7L284.4 402.3L210 369.7Z"/><path class="al" data-t="1" d="M231.7 199.5L242.1 201.1L242.1 226.5L231.7 225Z"/><path class="al" data-t="1" d="M177.9 201.1L188.3 199.5L188.3 225L177.9 226.5Z"/><path class="al" data-t="2" d="M242.1 201.1L251.9 203.2L251.9 228.6L242.1 226.5Z"/><path class="al" data-t="0" d="M168.1 203.2L177.9 201.1L177.9 226.5L168.1 228.6Z"/><path class="al" data-t="2" d="M273.9 232.4L300.4 260.4L315.2 369.7L284.4 337Z"/><path class="al" data-t="0" d="M119.6 260.4L146.1 232.4L135.6 337L104.8 369.7Z"/><path class="al" data-t="2" d="M251.9 203.2L261 205.9L261 231.3L251.9 228.6Z"/><path class="al" data-t="0" d="M159 205.9L168.1 203.2L168.1 228.6L159 231.3Z"/><path class="al" data-t="2" d="M261 205.9L269.2 209L269.2 234.5L261 231.3Z"/><path class="al" data-t="0" d="M150.8 209L159 205.9L159 231.3L150.8 234.5Z"/><path class="al" data-t="2" d="M269.2 209L276.5 212.6L276.5 238.1L269.2 234.5Z"/><path class="al" data-t="0" d="M143.5 212.6L150.8 209L150.8 234.5L143.5 238.1Z"/><path class="al" data-t="2" d="M276.5 212.6L282.5 216.6L282.5 242.1L276.5 238.1Z"/><path class="al" data-t="0" d="M137.5 216.6L143.5 212.6L143.5 238.1L137.5 242.1Z"/><path class="al" data-t="2" d="M282.5 216.6L287.4 220.9L287.4 246.4L282.5 242.1Z"/><path class="al" data-t="0" d="M132.6 220.9L137.5 216.6L137.5 242.1L132.6 246.4Z"/><path class="al" data-t="t" d="M142.4 285.8L114.4 256.2L142.4 226.6L210 214.3L277.6 226.6L305.6 256.2L277.6 285.8L274.2 284.4L282.1 280.4L288.7 276.1L293.9 271.4L297.7 266.5L300.1 261.4L300.8 256.2L300.1 251L297.7 245.9L293.9 241L288.7 236.3L282.1 232L274.2 228L265.3 224.6L255.4 221.7L244.8 219.4L233.5 217.7L221.9 216.7L210 216.4L198.1 216.7L186.5 217.7L175.2 219.4L164.6 221.7L154.7 224.6L145.8 228L137.9 232L131.3 236.3L126.1 241L122.3 245.9L119.9 251L119.2 256.2L119.9 261.4L122.3 266.5L126.1 271.4L131.3 276.1L137.9 280.4L145.8 284.4Z"/><path class="al" data-t="3" d="M287.4 220.9L290.9 225.5L290.9 250.9L287.4 246.4Z"/><path class="al" data-t="0" d="M129.1 225.5L132.6 220.9L132.6 246.4L129.1 250.9Z"/><path class="al" data-t="t" d="M145.8 263.2L137.9 259.2L131.3 254.9L126.1 250.2L122.3 245.3L119.9 240.2L119.2 235L119.9 229.8L122.3 224.7L126.1 219.8L131.3 215.1L137.9 210.8L145.8 206.8L154.7 203.4L164.6 200.5L175.2 198.2L186.5 196.5L198.1 195.5L210 195.2L221.9 195.5L233.5 196.5L244.8 198.2L255.4 200.5L265.3 203.4L274.2 206.8L282.1 210.8L288.7 215.1L293.9 219.8L297.7 224.7L300.1 229.8L300.8 235L300.1 240.2L297.7 245.3L293.9 250.2L288.7 254.9L282.1 259.2L274.2 263.2L269.2 261L276.5 257.4L282.5 253.4L287.4 249.1L290.9 244.5L293 239.8L293.8 235L293 230.2L290.9 225.5L287.4 220.9L282.5 216.6L276.5 212.6L269.2 209L261 205.9L251.9 203.2L242.1 201.1L231.7 199.5L220.9 198.6L210 198.3L199.1 198.6L188.3 199.5L177.9 201.1L168.1 203.2L159 205.9L150.8 209L143.5 212.6L137.5 216.6L132.6 220.9L129.1 225.5L127 230.2L126.2 235L127 239.8L129.1 244.5L132.6 249.1L137.5 253.4L143.5 257.4L150.8 261Z"/><path class="al" data-t="3" d="M290.9 225.5L293 230.2L293 255.7L290.9 250.9Z"/><path class="al" data-t="0" d="M127 230.2L129.1 225.5L129.1 250.9L127 255.7Z"/><path class="al" data-t="3" d="M293 230.2L293.8 235L293.8 260.4L293 255.7Z"/><path class="al" data-t="0" d="M126.2 235L127 230.2L127 255.7L126.2 260.4Z"/><path class="water top" data-l="wtb"/></g>
+<g><path class="al" data-t="1" d="M210 198.9L219.8 199.2L219.8 233.8L210 233.5Z"/><path class="al" data-t="1" d="M200.2 199.2L210 198.9L210 233.5L200.2 233.8Z"/><path class="al" data-t="1" d="M219.8 199.2L229.4 200L229.4 234.6L219.8 233.8Z"/><path class="al" data-t="1" d="M190.6 200L200.2 199.2L200.2 233.8L190.6 234.6Z"/><path class="al" data-t="1" d="M229.4 200L238.7 201.4L238.7 236L229.4 234.6Z"/><path class="al" data-t="1" d="M181.3 201.4L190.6 200L190.6 234.6L181.3 236Z"/><path class="al" data-t="2" d="M238.7 201.4L247.5 203.3L247.5 237.9L238.7 236Z"/><path class="al" data-t="0" d="M172.5 203.3L181.3 201.4L181.3 236L172.5 237.9Z"/><path class="al" data-t="2" d="M247.5 203.3L255.7 205.7L255.7 240.3L247.5 237.9Z"/><path class="al" data-t="0" d="M164.3 205.7L172.5 203.3L172.5 237.9L164.3 240.3Z"/><path class="al" data-t="2" d="M255.7 205.7L263.1 208.6L263.1 243.1L255.7 240.3Z"/><path class="al" data-t="0" d="M156.9 208.6L164.3 205.7L164.3 240.3L156.9 243.1Z"/><path class="al" data-t="2" d="M263.1 208.6L269.5 211.8L269.5 246.4L263.1 243.1Z"/><path class="al" data-t="0" d="M150.5 211.8L156.9 208.6L156.9 243.1L150.5 246.4Z"/><path class="al" data-t="1" d="M210 262.5L211.2 262.5L211.2 360.5L210 360.4Z"/><path class="al" data-t="1" d="M208.8 262.5L210 262.5L210 360.4L208.8 360.5Z"/><path class="al" data-t="1" d="M211.2 262.5L212.3 262.6L212.3 360.6L211.2 360.5Z"/><path class="al" data-t="1" d="M207.7 262.6L208.8 262.5L208.8 360.5L207.7 360.6Z"/><path class="al" data-t="1" d="M212.3 262.6L213.4 262.8L213.4 360.7L212.3 360.6Z"/><path class="al" data-t="1" d="M206.6 262.8L207.7 262.6L207.7 360.6L206.6 360.7Z"/><path class="al" data-t="2" d="M213.4 262.8L214.5 263L214.5 361L213.4 360.7Z"/><path class="al" data-t="0" d="M205.5 263L206.6 262.8L206.6 360.7L205.5 361Z"/><path class="al" data-t="2" d="M214.5 263L215.5 263.3L215.5 361.2L214.5 361Z"/><path class="al" data-t="0" d="M204.5 263.3L205.5 263L205.5 361L204.5 361.2Z"/><path class="al" data-t="2" d="M215.5 263.3L216.3 263.6L216.3 361.6L215.5 361.2Z"/><path class="al" data-t="0" d="M203.7 263.6L204.5 263.3L204.5 361.2L203.7 361.6Z"/><path class="al" data-t="2" d="M216.3 263.6L217.1 264L217.1 362L216.3 361.6Z"/><path class="al" data-t="0" d="M202.9 264L203.7 263.6L203.7 361.6L202.9 362Z"/><path class="al" data-t="2" d="M269.5 211.8L275 215.4L275 249.9L269.5 246.4Z"/><path class="al" data-t="0" d="M145 215.4L150.5 211.8L150.5 246.4L145 249.9Z"/><path class="al" data-t="2" d="M217.1 264L217.8 264.4L217.8 362.4L217.1 362Z"/><path class="al" data-t="0" d="M202.2 264.4L202.9 264L202.9 362L202.2 362.4Z"/><path class="al" data-t="2" d="M217.8 264.4L218.3 264.9L218.3 362.9L217.8 362.4Z"/><path class="al" data-t="0" d="M201.7 264.9L202.2 264.4L202.2 362.4L201.7 362.9Z"/><path class="al" data-t="3" d="M218.3 264.9L218.7 265.4L218.7 363.3L218.3 362.9Z"/><path class="al" data-t="0" d="M201.3 265.4L201.7 264.9L201.7 362.9L201.3 363.3Z"/><path class="al" data-t="3" d="M218.7 265.4L218.9 265.9L218.9 363.8L218.7 363.3Z"/><path class="al" data-t="0" d="M201.1 265.9L201.3 265.4L201.3 363.3L201.1 363.8Z"/><path class="al" data-t="3" d="M218.9 265.9L219 266.4L219 364.4L218.9 363.8Z"/><path class="al" data-t="0" d="M201 266.4L201.1 265.9L201.1 363.8L201 364.4Z"/><path class="al" data-t="2" d="M275 215.4L279.3 219.2L279.3 253.8L275 249.9Z"/><path class="al" data-t="0" d="M140.7 219.2L145 215.4L145 249.9L140.7 253.8Z"/><path class="al" data-t="3" d="M279.3 219.2L282.5 223.3L282.5 257.9L279.3 253.8Z"/><path class="al" data-t="0" d="M137.5 223.3L140.7 219.2L140.7 253.8L137.5 257.9Z"/><path class="al" data-t="t" d="M156.9 289.6L150.5 286.4L145 282.8L140.7 279L137.5 274.9L135.6 270.7L135 266.4L135.6 262.1L137.5 257.9L140.7 253.8L145 249.9L150.5 246.4L156.9 243.1L164.3 240.3L172.5 237.9L181.3 236L190.6 234.6L200.2 233.8L210 233.5L219.8 233.8L229.4 234.6L238.7 236L247.5 237.9L255.7 240.3L263.1 243.1L269.5 246.4L275 249.9L279.3 253.8L282.5 257.9L284.4 262.1L285 266.4L284.4 270.7L282.5 274.9L279.3 279L275 282.8L269.5 286.4L263.1 289.6L216.3 269.2L217.1 268.8L217.8 268.4L218.3 267.9L218.7 267.4L218.9 266.9L219 266.4L218.9 265.9L218.7 265.4L218.3 264.9L217.8 264.4L217.1 264L216.3 263.6L215.5 263.3L214.5 263L213.4 262.8L212.3 262.6L211.2 262.5L210 262.5L208.8 262.5L207.7 262.6L206.6 262.8L205.5 263L204.5 263.3L203.7 263.6L202.9 264L202.2 264.4L201.7 264.9L201.3 265.4L201.1 265.9L201 266.4L201.1 266.9L201.3 267.4L201.7 267.9L202.2 268.4L202.9 268.8L203.7 269.2Z"/><path class="al" data-t="3" d="M282.5 223.3L284.4 227.5L284.4 262.1L282.5 257.9Z"/><path class="al" data-t="0" d="M135.6 227.5L137.5 223.3L137.5 257.9L135.6 262.1Z"/><path class="al" data-t="t" d="M145.8 260L137.9 256.1L131.3 251.7L126.1 247.1L122.3 242.1L119.9 237L119.2 231.8L119.9 226.6L122.3 221.5L126.1 216.6L131.3 211.9L137.9 207.6L145.8 203.7L154.7 200.2L164.6 197.3L175.2 195L186.5 193.4L198.1 192.3L210 192L221.9 192.3L233.5 193.4L244.8 195L255.4 197.3L265.3 200.2L274.2 203.7L282.1 207.6L288.7 211.9L293.9 216.6L297.7 221.5L300.1 226.6L300.8 231.8L300.1 237L297.7 242.1L293.9 247.1L288.7 251.7L282.1 256.1L274.2 260L263.1 255.1L269.5 251.8L275 248.3L279.3 244.4L282.5 240.3L284.4 236.1L285 231.8L284.4 227.5L282.5 223.3L279.3 219.2L275 215.4L269.5 211.8L263.1 208.6L255.7 205.7L247.5 203.3L238.7 201.4L229.4 200L219.8 199.2L210 198.9L200.2 199.2L190.6 200L181.3 201.4L172.5 203.3L164.3 205.7L156.9 208.6L150.5 211.8L145 215.4L140.7 219.2L137.5 223.3L135.6 227.5L135 231.8L135.6 236.1L137.5 240.3L140.7 244.4L145 248.3L150.5 251.8L156.9 255.1Z"/><path class="al" data-t="3" d="M284.4 227.5L285 231.8L285 266.4L284.4 262.1Z"/><path class="al" data-t="0" d="M135 231.8L135.6 227.5L135.6 262.1L135 266.4Z"/><path class="water top" data-l="wtf1"/><path class="water top" data-l="wtf2"/><path class="grounds top" data-l="pt"/></g>
+<g><path class="rb" data-t="1" d="M210 193.9L219.4 194.2L219.4 200.5L210 200.3Z"/><path class="rb" data-t="1" d="M200.6 194.2L210 193.9L210 200.3L200.6 200.5Z"/><path class="rb" data-t="1" d="M219.4 194.2L228.6 195L228.6 201.3L219.4 200.5Z"/><path class="rb" data-t="1" d="M191.4 195L200.6 194.2L200.6 200.5L191.4 201.3Z"/><path class="rb" data-t="1" d="M228.6 195L237.5 196.3L237.5 202.7L228.6 201.3Z"/><path class="rb" data-t="1" d="M182.5 196.3L191.4 195L191.4 201.3L182.5 202.7Z"/><path class="rb" data-t="2" d="M237.5 196.3L246 198.1L246 204.5L237.5 202.7Z"/><path class="rb" data-t="0" d="M174 198.1L182.5 196.3L182.5 202.7L174 204.5Z"/><path class="rb" data-t="2" d="M246 198.1L253.8 200.4L253.8 206.8L246 204.5Z"/><path class="rb" data-t="0" d="M166.2 200.4L174 198.1L174 204.5L166.2 206.8Z"/><path class="rb" data-t="2" d="M253.8 200.4L260.9 203.1L260.9 209.5L253.8 206.8Z"/><path class="rb" data-t="0" d="M159.1 203.1L166.2 200.4L166.2 206.8L159.1 209.5Z"/><path class="rb" data-t="2" d="M260.9 203.1L267.1 206.3L267.1 212.6L260.9 209.5Z"/><path class="rb" data-t="0" d="M152.9 206.3L159.1 203.1L159.1 209.5L152.9 212.6Z"/><path class="rb" data-t="2" d="M267.1 206.3L272.3 209.7L272.3 216L267.1 212.6Z"/><path class="rb" data-t="0" d="M147.7 209.7L152.9 206.3L152.9 212.6L147.7 216Z"/><path class="rb" data-t="2" d="M272.3 209.7L276.5 213.4L276.5 219.7L272.3 216Z"/><path class="rb" data-t="0" d="M143.5 213.4L147.7 209.7L147.7 216L143.5 219.7Z"/><path class="rb" data-t="3" d="M276.5 213.4L279.5 217.3L279.5 223.7L276.5 219.7Z"/><path class="rb" data-t="0" d="M140.5 217.3L143.5 213.4L143.5 219.7L140.5 223.7Z"/><path class="rb" data-t="t" d="M145.8 253.6L137.9 249.7L131.3 245.4L126.1 240.7L122.3 235.8L119.9 230.7L119.2 225.5L119.9 220.3L122.3 215.2L126.1 210.2L131.3 205.5L137.9 201.2L145.8 197.3L154.7 193.9L164.6 191L175.2 188.7L186.5 187L198.1 186L210 185.6L221.9 186L233.5 187L244.8 188.7L255.4 191L265.3 193.9L274.2 197.3L282.1 201.2L288.7 205.5L293.9 210.2L297.7 215.2L300.1 220.3L300.8 225.5L300.1 230.7L297.7 235.8L293.9 240.7L288.7 245.4L282.1 249.7L274.2 253.6L260.9 247.8L267.1 244.7L272.3 241.2L276.5 237.5L279.5 233.6L281.3 229.6L282 225.5L281.3 221.3L279.5 217.3L276.5 213.4L272.3 209.7L267.1 206.3L260.9 203.1L253.8 200.4L246 198.1L237.5 196.3L228.6 195L219.4 194.2L210 193.9L200.6 194.2L191.4 195L182.5 196.3L174 198.1L166.2 200.4L159.1 203.1L152.9 206.3L147.7 209.7L143.5 213.4L140.5 217.3L138.7 221.3L138 225.5L138.7 229.6L140.5 233.6L143.5 237.5L147.7 241.2L152.9 244.7L159.1 247.8Z"/><path class="rb" data-t="3" d="M279.5 217.3L281.3 221.3L281.3 227.7L279.5 223.7Z"/><path class="rb" data-t="0" d="M138.7 221.3L140.5 217.3L140.5 223.7L138.7 227.7Z"/><path class="rb" data-t="3" d="M281.3 221.3L282 225.5L282 231.8L281.3 227.7Z"/><path class="rb" data-t="0" d="M138 225.5L138.7 221.3L138.7 227.7L138 231.8Z"/><path class="al" data-t="t" d="M153.3 248.2L146.4 244.7L140.5 240.9L135.9 236.8L132.5 232.4L130.5 227.9L129.8 223.3L130.5 218.7L132.5 214.2L135.9 209.9L140.5 205.8L146.4 201.9L153.3 198.5L161.2 195.4L169.9 192.9L179.3 190.8L189.2 189.4L199.5 188.5L210 188.2L220.5 188.5L230.8 189.4L240.7 190.8L250.1 192.9L258.8 195.4L266.7 198.5L273.6 201.9L279.5 205.8L284.1 209.9L287.5 214.2L289.5 218.7L290.2 223.3L289.5 227.9L287.5 232.4L284.1 236.8L279.5 240.9L273.6 244.7L266.7 248.2L210 223.3Z"/></g>
+<g><path class="al" data-t="1" d="M210 182.4L222.2 182.7L222.2 215.6L210 215.2Z"/><path class="al" data-t="1" d="M197.8 182.7L210 182.4L210 215.2L197.8 215.6Z"/><path class="al" data-t="1" d="M222.2 182.7L234.2 183.8L234.2 216.6L222.2 215.6Z"/><path class="al" data-t="1" d="M185.8 183.8L197.8 182.7L197.8 215.6L185.8 216.6Z"/><path class="al" data-t="1" d="M234.2 183.8L245.8 185.5L245.8 218.4L234.2 216.6Z"/><path class="al" data-t="1" d="M174.2 185.5L185.8 183.8L185.8 216.6L174.2 218.4Z"/><path class="al" data-t="2" d="M245.8 185.5L256.7 187.9L256.7 220.7L245.8 218.4Z"/><path class="al" data-t="0" d="M163.3 187.9L174.2 185.5L174.2 218.4L163.3 220.7Z"/><path class="al" data-t="2" d="M256.7 187.9L266.9 190.8L266.9 223.7L256.7 220.7Z"/><path class="al" data-t="0" d="M153.1 190.8L163.3 187.9L163.3 220.7L153.1 223.7Z"/><path class="al" data-t="2" d="M266.9 190.8L276.1 194.4L276.1 227.2L266.9 223.7Z"/><path class="al" data-t="0" d="M143.9 194.4L153.1 190.8L153.1 223.7L143.9 227.2Z"/><path class="al" data-t="2" d="M276.1 194.4L284.1 198.4L284.1 231.3L276.1 227.2Z"/><path class="al" data-t="0" d="M135.9 198.4L143.9 194.4L143.9 227.2L135.9 231.3Z"/><path class="al" data-t="2" d="M284.1 198.4L290.9 202.9L290.9 235.7L284.1 231.3Z"/><path class="al" data-t="0" d="M129.1 202.9L135.9 198.4L135.9 231.3L129.1 235.7Z"/><path class="al" data-t="1" d="M130.6 63.4L210 49L210 176.8L143.4 188.9Z"/><path class="al" data-t="2" d="M210 49L289.4 63.4L276.6 188.9L210 176.8Z"/><path class="al" data-t="2" d="M290.9 202.9L296.3 207.7L296.3 240.5L290.9 235.7Z"/><path class="al" data-t="0" d="M123.7 207.7L129.1 202.9L129.1 235.7L123.7 240.5Z"/><path class="al" data-t="3" d="M296.3 207.7L300.3 212.7L300.3 245.6L296.3 240.5Z"/><path class="al" data-t="0" d="M119.7 212.7L123.7 207.7L123.7 240.5L119.7 245.6Z"/><path class="al" data-t="3" d="M300.3 212.7L302.6 218L302.6 250.9L300.3 245.6Z"/><path class="al" data-t="0" d="M117.4 218L119.7 212.7L119.7 245.6L117.4 250.9Z"/><path class="al" data-t="3" d="M302.6 218L303.4 223.3L303.4 256.2L302.6 250.9Z"/><path class="al" data-t="0" d="M116.6 223.3L117.4 218L117.4 250.9L116.6 256.2Z"/><path class="al" data-t="1" d="M208 211.4L210 211.3L210 216.6L208 216.7Z"/><path class="al" data-t="1" d="M210 211.3L212 211.4L212 216.7L210 216.6Z"/><path class="al" data-t="1" d="M212 211.4L214 211.5L214 216.8L212 216.7Z"/><path class="al" data-t="1" d="M206 211.5L208 211.4L208 216.7L206 216.8Z"/><path class="al" data-t="1" d="M214 211.5L215.9 211.8L215.9 217.1L214 216.8Z"/><path class="al" data-t="1" d="M204.1 211.8L206 211.5L206 216.8L204.1 217.1Z"/><path class="al" data-t="2" d="M215.9 211.8L217.7 212.2L217.7 217.5L215.9 217.1Z"/><path class="al" data-t="0" d="M202.3 212.2L204.1 211.8L204.1 217.1L202.3 217.5Z"/><path class="al" data-t="2" d="M217.7 212.2L219.3 212.7L219.3 218L217.7 217.5Z"/><path class="al" data-t="0" d="M200.7 212.7L202.3 212.2L202.3 217.5L200.7 218Z"/><path class="al" data-t="2" d="M219.3 212.7L220.8 213.3L220.8 218.6L219.3 218Z"/><path class="al" data-t="0" d="M199.2 213.3L200.7 212.7L200.7 218L199.2 218.6Z"/><path class="al" data-t="2" d="M220.8 213.3L222.2 213.9L222.2 219.2L220.8 218.6Z"/><path class="al" data-t="0" d="M197.8 213.9L199.2 213.3L199.2 218.6L197.8 219.2Z"/><path class="al" data-t="2" d="M222.2 213.9L223.3 214.7L223.3 220L222.2 219.2Z"/><path class="al" data-t="0" d="M196.7 214.7L197.8 213.9L197.8 219.2L196.7 220Z"/><path class="al" data-t="2" d="M223.3 214.7L224.2 215.5L224.2 220.8L223.3 220Z"/><path class="al" data-t="0" d="M195.8 215.5L196.7 214.7L196.7 220L195.8 220.8Z"/><path class="al" data-t="3" d="M224.2 215.5L224.8 216.3L224.8 221.6L224.2 220.8Z"/><path class="al" data-t="0" d="M195.2 216.3L195.8 215.5L195.8 220.8L195.2 221.6Z"/><path class="al" data-t="t" d="M143.4 247.2L115.9 218L143.4 188.9L210 176.8L276.6 188.9L304.1 218L276.6 247.2L220.8 222.8L222.2 222.1L223.3 221.4L224.2 220.6L224.8 219.8L225.2 218.9L225.3 218L225.2 217.2L224.8 216.3L224.2 215.5L223.3 214.7L222.2 213.9L220.8 213.3L219.3 212.7L217.7 212.2L215.9 211.8L214 211.5L212 211.4L210 211.3L208 211.4L206 211.5L204.1 211.8L202.3 212.2L200.7 212.7L199.2 213.3L197.8 213.9L196.7 214.7L195.8 215.5L195.2 216.3L194.8 217.2L194.7 218L194.8 218.9L195.2 219.8L195.8 220.6L196.7 221.4L197.8 222.1L199.2 222.8Z"/><path class="al" data-t="3" d="M224.8 216.3L225.2 217.2L225.2 222.5L224.8 221.6Z"/><path class="al" data-t="0" d="M194.8 217.2L195.2 216.3L195.2 221.6L194.8 222.5Z"/><path class="al" data-t="3" d="M289.4 63.4L322.3 98.2L304.1 218L276.6 188.9Z"/><path class="al" data-t="0" d="M97.7 98.2L130.6 63.4L143.4 188.9L115.9 218Z"/><path class="al" data-t="3" d="M225.2 217.2L225.3 218L225.3 223.3L225.2 222.5Z"/><path class="al" data-t="0" d="M194.7 218L194.8 217.2L194.8 222.5L194.7 223.3Z"/><path class="al" data-t="t" d="M126.6 134.8L92 98.2L126.6 61.6L210 46.5L293.4 61.6L328 98.2L293.4 134.8L289.4 133L322.3 98.2L289.4 63.4L210 49L130.6 63.4L97.7 98.2L130.6 133Z"/><path class="coffee top" data-l="ctb"/><path class="al" data-t="1" d="M208.4 123.6L210 123.6L210 218L208.4 218Z"/><path class="al" data-t="1" d="M210 123.6L211.6 123.6L211.6 218L210 218Z"/><path class="al" data-t="1" d="M211.6 123.6L213.2 123.8L213.2 218.1L211.6 218Z"/><path class="al" data-t="1" d="M206.8 123.8L208.4 123.6L208.4 218L206.8 218.1Z"/><path class="al" data-t="1" d="M213.2 123.8L214.7 124L214.7 218.4L213.2 218.1Z"/><path class="al" data-t="1" d="M205.3 124L206.8 123.8L206.8 218.1L205.3 218.4Z"/><path class="al" data-t="2" d="M214.7 124L216.1 124.3L216.1 218.7L214.7 218.4Z"/><path class="al" data-t="0" d="M203.9 124.3L205.3 124L205.3 218.4L203.9 218.7Z"/><path class="al" data-t="2" d="M216.1 124.3L217.5 124.7L217.5 219.1L216.1 218.7Z"/><path class="al" data-t="0" d="M202.5 124.7L203.9 124.3L203.9 218.7L202.5 219.1Z"/><path class="al" data-t="2" d="M217.5 124.7L218.7 125.2L218.7 219.5L217.5 219.1Z"/><path class="al" data-t="0" d="M201.3 125.2L202.5 124.7L202.5 219.1L201.3 219.5Z"/><path class="al" data-t="2" d="M218.7 125.2L219.7 125.7L219.7 220.1L218.7 219.5Z"/><path class="al" data-t="0" d="M200.3 125.7L201.3 125.2L201.3 219.5L200.3 220.1Z"/><path class="al" data-t="2" d="M219.7 125.7L220.6 126.3L220.6 220.6L219.7 220.1Z"/><path class="al" data-t="0" d="M199.4 126.3L200.3 125.7L200.3 220.1L199.4 220.6Z"/><path class="al" data-t="2" d="M220.6 126.3L221.3 126.9L221.3 221.3L220.6 220.6Z"/><path class="al" data-t="0" d="M198.7 126.9L199.4 126.3L199.4 220.6L198.7 221.3Z"/><path class="al" data-t="3" d="M221.3 126.9L221.9 127.6L221.9 221.9L221.3 221.3Z"/><path class="al" data-t="0" d="M198.1 127.6L198.7 126.9L198.7 221.3L198.1 221.9Z"/><path class="al" data-t="3" d="M221.9 127.6L222.2 128.3L222.2 222.6L221.9 221.9Z"/><path class="al" data-t="0" d="M197.8 128.3L198.1 127.6L198.1 221.9L197.8 222.6Z"/><path class="al" data-t="3" d="M222.2 128.3L222.3 129L222.3 223.3L222.2 222.6Z"/><path class="al" data-t="0" d="M197.7 129L197.8 128.3L197.8 222.6L197.7 223.3Z"/><path class="al" data-t="t" d="M197.7 134.4L196.1 133.6L194.9 132.8L193.9 131.9L193.1 130.9L192.7 130L192.5 129L192.7 128L193.1 127L193.9 126L194.9 125.1L196.1 124.3L197.7 123.6L199.4 122.9L201.3 122.3L203.3 121.9L205.5 121.6L207.7 121.4L210 121.3L212.3 121.4L214.5 121.6L216.7 121.9L218.7 122.3L220.6 122.9L222.3 123.6L223.9 124.3L225.1 125.1L226.1 126L226.9 127L227.3 128L227.5 129L227.3 130L226.9 130.9L226.1 131.9L225.1 132.8L223.9 133.6L222.3 134.4L218.7 132.8L219.7 132.2L220.6 131.7L221.3 131L221.9 130.4L222.2 129.7L222.3 129L222.2 128.3L221.9 127.6L221.3 126.9L220.6 126.3L219.7 125.7L218.7 125.2L217.5 124.7L216.1 124.3L214.7 124L213.2 123.8L211.6 123.6L210 123.6L208.4 123.6L206.8 123.8L205.3 124L203.9 124.3L202.5 124.7L201.3 125.2L200.3 125.7L199.4 126.3L198.7 126.9L198.1 127.6L197.8 128.3L197.7 129L197.8 129.7L198.1 130.4L198.7 131L199.4 131.7L200.3 132.2L201.3 132.8Z"/><path class="coffee top" data-l="ctf1"/><path class="coffee top" data-l="ctf2"/></g>
+<g><path class="water sect" data-l="ws1"/><path class="water sect" data-l="ws2"/><path class="al" data-t="1" d="M296.1 233.1L300 238.2L297.7 235.3L293.9 230.4Z"/><path class="al" data-t="3" d="M120 238.2L123.9 233.1L126.1 230.4L122.3 235.3Z"/><path class="al" data-t="1" d="M296.1 226.8L300 231.8L297.7 228.9L293.9 224Z"/><path class="al" data-t="3" d="M120 231.8L123.9 226.8L126.1 224L122.3 228.9Z"/><path class="al" data-t="1" d="M300 238.2L302.4 243.5L300.1 240.4L297.7 235.3Z"/><path class="al" data-t="3" d="M117.6 243.5L120 238.2L122.3 235.3L119.9 240.4Z"/><path class="al" data-t="1" d="M300 231.8L302.4 237.1L300.1 234L297.7 228.9Z"/><path class="al" data-t="3" d="M117.6 237.1L120 231.8L122.3 228.9L119.9 234Z"/><path class="al" data-t="1" d="M302.4 243.5L303.2 248.8L300.8 245.6L300.1 240.4Z"/><path class="al" data-t="3" d="M116.8 248.8L117.6 243.5L119.9 240.4L119.2 245.6Z"/><path class="al" data-t="1" d="M302.4 237.1L303.2 242.4L300.8 239.2L300.1 234Z"/><path class="al" data-t="3" d="M116.8 242.4L117.6 237.1L119.9 234L119.2 239.2Z"/><path class="al" data-t="3" d="M131.6 405.1L99.1 370.7L114.4 256.2L142.4 285.8Z"/><path class="al" data-t="0" d="M320.9 370.7L288.4 405.1L277.6 285.8L305.6 256.2Z"/><path class="al" data-t="0" d="M300.8 256.2L300.1 261.4L300.1 257.2L300.8 252Z"/><path class="al" data-t="3" d="M119.9 261.4L119.2 256.2L119.2 252L119.9 257.2Z"/><path class="al" data-t="1" d="M303.2 248.8L302.4 254.1L300.1 250.8L300.8 245.6Z"/><path class="al" data-t="3" d="M117.6 254.1L116.8 248.8L119.2 245.6L119.9 250.8Z"/><path class="al" data-t="1" d="M303.2 242.4L302.4 247.8L300.1 244.4L300.8 239.2Z"/><path class="al" data-t="3" d="M117.6 247.8L116.8 242.4L119.2 239.2L119.9 244.4Z"/><path class="al" data-t="0" d="M300.8 239.2L300.1 244.4L300.1 240.2L300.8 235Z"/><path class="al" data-t="3" d="M119.9 244.4L119.2 239.2L119.2 235L119.9 240.2Z"/><path class="al" data-t="0" d="M300.1 261.4L297.7 266.5L297.7 262.3L300.1 257.2Z"/><path class="al" data-t="3" d="M122.3 266.5L119.9 261.4L119.9 257.2L122.3 262.3Z"/><path class="al" data-t="1" d="M302.4 254.1L300 259.4L297.7 255.9L300.1 250.8Z"/><path class="al" data-t="3" d="M120 259.4L117.6 254.1L119.9 250.8L122.3 255.9Z"/><path class="al" data-t="1" d="M302.4 247.8L300 253L297.7 249.5L300.1 244.4Z"/><path class="al" data-t="3" d="M120 253L117.6 247.8L119.9 244.4L122.3 249.5Z"/><path class="al" data-t="0" d="M300.1 244.4L297.7 249.5L297.7 245.3L300.1 240.2Z"/><path class="al" data-t="3" d="M122.3 249.5L119.9 244.4L119.9 240.2L122.3 245.3Z"/><path class="al" data-t="0" d="M297.7 266.5L293.9 271.4L293.9 267.2L297.7 262.3Z"/><path class="al" data-t="3" d="M126.1 271.4L122.3 266.5L122.3 262.3L126.1 267.2Z"/><path class="al" data-t="1" d="M300 259.4L296.1 264.4L293.9 260.8L297.7 255.9Z"/><path class="al" data-t="3" d="M123.9 264.4L120 259.4L122.3 255.9L126.1 260.8Z"/><path class="al" data-t="1" d="M300 253L296.1 258.1L293.9 254.5L297.7 249.5Z"/><path class="al" data-t="3" d="M123.9 258.1L120 253L122.3 249.5L126.1 254.5Z"/><path class="al" data-t="0" d="M297.7 249.5L293.9 254.5L293.9 250.2L297.7 245.3Z"/><path class="al" data-t="3" d="M126.1 254.5L122.3 249.5L122.3 245.3L126.1 250.2Z"/><path class="al" data-t="0" d="M293.9 271.4L288.7 276.1L288.7 271.9L293.9 267.2Z"/><path class="al" data-t="2" d="M131.3 276.1L126.1 271.4L126.1 267.2L131.3 271.9Z"/><path class="al" data-t="s" d="M210 375L134.9 407.9L131.6 405.1L142.4 285.8L145.8 284.4L145.8 280.1L144.1 277.7L145.8 273.8L144.1 271.3L145.8 267.4L145.8 263.2L150.8 261L150.8 286.4L146.1 288.5L135.6 402.3L210 369.7Z"/><path class="al" data-t="s" d="M210 375L285.1 407.9L288.4 405.1L277.6 285.8L274.2 284.4L274.2 280.1L275.9 277.7L274.2 273.8L275.9 271.3L274.2 267.4L274.2 263.2L269.2 261L269.2 286.4L273.9 288.5L284.4 402.3L210 369.7Z"/><path class="al" data-t="0" d="M293.9 267.2L288.7 271.9L290.7 269.2L296.1 264.4Z"/><path class="al" data-t="1" d="M131.3 271.9L126.1 267.2L123.9 264.4L129.3 269.2Z"/><path class="al" data-t="1" d="M296.1 264.4L290.7 269.2L288.7 265.5L293.9 260.8Z"/><path class="al" data-t="3" d="M129.3 269.2L123.9 264.4L126.1 260.8L131.3 265.5Z"/><path class="al" data-t="0" d="M293.9 260.8L288.7 265.5L290.7 262.9L296.1 258.1Z"/><path class="al" data-t="1" d="M131.3 265.5L126.1 260.8L123.9 258.1L129.3 262.9Z"/><path class="al" data-t="1" d="M296.1 258.1L290.7 262.9L288.7 259.2L293.9 254.5Z"/><path class="al" data-t="3" d="M129.3 262.9L123.9 258.1L126.1 254.5L131.3 259.2Z"/><path class="al" data-t="0" d="M293.9 254.5L288.7 259.2L288.7 254.9L293.9 250.2Z"/><path class="al" data-t="2" d="M131.3 259.2L126.1 254.5L126.1 250.2L131.3 254.9Z"/><path class="al" data-t="0" d="M288.7 276.1L282.1 280.4L282.1 276.2L288.7 271.9Z"/><path class="al" data-t="2" d="M137.9 280.4L131.3 276.1L131.3 271.9L137.9 276.2Z"/><path class="al" data-t="0" d="M288.7 271.9L282.1 276.2L283.9 273.7L290.7 269.2Z"/><path class="al" data-t="1" d="M137.9 276.2L131.3 271.9L129.3 269.2L136.1 273.7Z"/><path class="al" data-t="1" d="M290.7 269.2L283.9 273.7L282.1 269.8L288.7 265.5Z"/><path class="al" data-t="3" d="M136.1 273.7L129.3 269.2L131.3 265.5L137.9 269.8Z"/><path class="al" data-t="0" d="M288.7 265.5L282.1 269.8L283.9 267.3L290.7 262.9Z"/><path class="al" data-t="1" d="M137.9 269.8L131.3 265.5L129.3 262.9L136.1 267.3Z"/><path class="al" data-t="1" d="M290.7 262.9L283.9 267.3L282.1 263.5L288.7 259.2Z"/><path class="al" data-t="3" d="M136.1 267.3L129.3 262.9L131.3 259.2L137.9 263.5Z"/><path class="al" data-t="0" d="M288.7 259.2L282.1 263.5L282.1 259.2L288.7 254.9Z"/><path class="al" data-t="2" d="M137.9 263.5L131.3 259.2L131.3 254.9L137.9 259.2Z"/><path class="al" data-t="0" d="M282.1 280.4L274.2 284.4L274.2 280.1L282.1 276.2Z"/><path class="al" data-t="2" d="M145.8 284.4L137.9 280.4L137.9 276.2L145.8 280.1Z"/><path class="al" data-t="0" d="M282.1 276.2L274.2 280.1L275.9 277.7L283.9 273.7Z"/><path class="al" data-t="1" d="M145.8 280.1L137.9 276.2L136.1 273.7L144.1 277.7Z"/><path class="al" data-t="1" d="M283.9 273.7L275.9 277.7L274.2 273.8L282.1 269.8Z"/><path class="al" data-t="3" d="M144.1 277.7L136.1 273.7L137.9 269.8L145.8 273.8Z"/><path class="al" data-t="0" d="M282.1 269.8L274.2 273.8L275.9 271.3L283.9 267.3Z"/><path class="al" data-t="1" d="M145.8 273.8L137.9 269.8L136.1 267.3L144.1 271.3Z"/><path class="al" data-t="1" d="M283.9 267.3L275.9 271.3L274.2 267.4L282.1 263.5Z"/><path class="al" data-t="3" d="M144.1 271.3L136.1 267.3L137.9 263.5L145.8 267.4Z"/><path class="al" data-t="0" d="M282.1 263.5L274.2 267.4L274.2 263.2L282.1 259.2Z"/><path class="al" data-t="2" d="M145.8 267.4L137.9 263.5L137.9 259.2L145.8 263.2Z"/></g>
+<g><path class="water sect" data-l="ss1"/><path class="water sect" data-l="ss2"/><path class="grounds sect" data-l="pd1"/><path class="grounds sect" data-l="pd2"/><path class="grounds wet" data-l="pw1"/><path class="grounds wet" data-l="pw2"/><path class="al" data-t="0" d="M221.8 364.4L221.7 365L221.7 269.6L221.8 268.9Z"/><path class="al" data-t="3" d="M198.3 365L198.2 364.4L198.2 268.9L198.3 269.6Z"/><path class="al" data-t="0" d="M221.7 365L221.4 365.7L221.4 270.3L221.7 269.6Z"/><path class="al" data-t="3" d="M198.6 365.7L198.3 365L198.3 269.6L198.6 270.3Z"/><path class="al" data-t="0" d="M221.4 365.7L220.9 366.3L220.9 270.9L221.4 270.3Z"/><path class="al" data-t="3" d="M199.1 366.3L198.6 365.7L198.6 270.3L199.1 270.9Z"/><path class="al" data-t="0" d="M220.9 366.3L220.2 366.9L220.2 271.5L220.9 270.9Z"/><path class="al" data-t="2" d="M199.8 366.9L199.1 366.3L199.1 270.9L199.8 271.5Z"/><path class="al" data-t="0" d="M220.2 366.9L219.4 367.5L219.4 272.1L220.2 271.5Z"/><path class="al" data-t="2" d="M200.6 367.5L199.8 366.9L199.8 271.5L200.6 272.1Z"/><path class="al" data-t="0" d="M219.4 367.5L218.3 368L218.3 272.6L219.4 272.1Z"/><path class="al" data-t="2" d="M201.7 368L200.6 367.5L200.6 272.1L201.7 272.6Z"/><path class="al" data-t="0" d="M287.9 268.9L287.2 273.4L287.2 239.5L287.9 235Z"/><path class="al" data-t="3" d="M132.8 273.4L132.1 268.9L132.1 235L132.8 239.5Z"/><path class="al" data-t="0" d="M287.2 273.4L285.2 277.8L285.2 243.8L287.2 239.5Z"/><path class="al" data-t="3" d="M134.8 277.8L132.8 273.4L132.8 239.5L134.8 243.8Z"/><path class="al" data-t="0" d="M300.8 235L300.1 240.2L300.1 237L300.8 231.8Z"/><path class="al" data-t="3" d="M119.9 240.2L119.2 235L119.2 231.8L119.9 237Z"/><path class="al" data-t="0" d="M285.2 277.8L281.9 282L281.9 248.1L285.2 243.8Z"/><path class="al" data-t="3" d="M138.1 282L134.8 277.8L134.8 243.8L138.1 248.1Z"/><path class="al" data-t="s" d="M203.7 367.1L201.7 368L201.7 272.6L154.9 293.1L154.9 259.1L145.8 263.2L145.8 260L156.9 255.1L156.9 289.6L203.7 269.2Z"/><path class="al" data-t="s" d="M216.3 367.1L218.3 368L218.3 272.6L265.1 293.1L265.1 259.1L274.2 263.2L274.2 260L263.1 255.1L263.1 289.6L216.3 269.2Z"/><path class="al" data-t="0" d="M300.1 240.2L297.7 245.3L297.7 242.1L300.1 237Z"/><path class="al" data-t="3" d="M122.3 245.3L119.9 240.2L119.9 237L122.3 242.1Z"/><path class="al" data-t="0" d="M281.9 282L277.4 286L277.4 252.1L281.9 248.1Z"/><path class="al" data-t="2" d="M142.6 286L138.1 282L138.1 248.1L142.6 252.1Z"/><path class="al" data-t="0" d="M297.7 245.3L293.9 250.2L293.9 247.1L297.7 242.1Z"/><path class="al" data-t="3" d="M126.1 250.2L122.3 245.3L122.3 242.1L126.1 247.1Z"/><path class="al" data-t="0" d="M277.4 286L271.8 289.7L271.8 255.8L277.4 252.1Z"/><path class="al" data-t="2" d="M148.2 289.7L142.6 286L142.6 252.1L148.2 255.8Z"/><path class="al" data-t="0" d="M293.9 250.2L288.7 254.9L288.7 251.7L293.9 247.1Z"/><path class="al" data-t="2" d="M131.3 254.9L126.1 250.2L126.1 247.1L131.3 251.7Z"/><path class="al" data-t="0" d="M271.8 289.7L265.1 293.1L265.1 259.1L271.8 255.8Z"/><path class="al" data-t="2" d="M154.9 293.1L148.2 289.7L148.2 255.8L154.9 259.1Z"/><path class="al" data-t="0" d="M288.7 254.9L282.1 259.2L282.1 256.1L288.7 251.7Z"/><path class="al" data-t="2" d="M137.9 259.2L131.3 254.9L131.3 251.7L137.9 256.1Z"/><path class="al" data-t="0" d="M282.1 259.2L274.2 263.2L274.2 260L282.1 256.1Z"/><path class="al" data-t="2" d="M145.8 263.2L137.9 259.2L137.9 256.1L145.8 260Z"/></g>
+<g><path class="rb" data-t="0" d="M300.8 231.8L300.1 237L300.1 230.7L300.8 225.5Z"/><path class="rb" data-t="3" d="M119.9 237L119.2 231.8L119.2 225.5L119.9 230.7Z"/><path class="rb" data-t="0" d="M300.1 237L297.7 242.1L297.7 235.8L300.1 230.7Z"/><path class="rb" data-t="3" d="M122.3 242.1L119.9 237L119.9 230.7L122.3 235.8Z"/><path class="rb" data-t="0" d="M297.7 242.1L293.9 247.1L293.9 240.7L297.7 235.8Z"/><path class="rb" data-t="3" d="M126.1 247.1L122.3 242.1L122.3 235.8L126.1 240.7Z"/><path class="rb" data-t="0" d="M293.9 247.1L288.7 251.7L288.7 245.4L293.9 240.7Z"/><path class="rb" data-t="2" d="M131.3 251.7L126.1 247.1L126.1 240.7L131.3 245.4Z"/><path class="rb" data-t="0" d="M288.7 251.7L282.1 256.1L282.1 249.7L288.7 245.4Z"/><path class="rb" data-t="2" d="M137.9 256.1L131.3 251.7L131.3 245.4L137.9 249.7Z"/><path class="rb" data-t="s" d="M159.1 254.1L145.8 260L145.8 253.6L159.1 247.8Z"/><path class="rb" data-t="s" d="M260.9 254.1L274.2 260L274.2 253.6L260.9 247.8Z"/><path class="rb" data-t="0" d="M282.1 256.1L274.2 260L274.2 253.6L282.1 249.7Z"/><path class="rb" data-t="2" d="M145.8 260L137.9 256.1L137.9 249.7L145.8 253.6Z"/><path class="al" data-t="0" d="M290.2 225.5L289.5 230L289.5 227.9L290.2 223.3Z"/><path class="al" data-t="3" d="M130.5 230L129.8 225.5L129.8 223.3L130.5 227.9Z"/><path class="al" data-t="0" d="M289.5 230L287.5 234.6L287.5 232.4L289.5 227.9Z"/><path class="al" data-t="3" d="M132.5 234.6L130.5 230L130.5 227.9L132.5 232.4Z"/><path class="al" data-t="0" d="M287.5 234.6L284.1 238.9L284.1 236.8L287.5 232.4Z"/><path class="al" data-t="3" d="M135.9 238.9L132.5 234.6L132.5 232.4L135.9 236.8Z"/><path class="al" data-t="s" d="M210 225.5L153.3 250.3L153.3 248.2L210 223.3Z"/><path class="al" data-t="s" d="M210 225.5L266.7 250.3L266.7 248.2L210 223.3Z"/><path class="al" data-t="0" d="M284.1 238.9L279.5 243L279.5 240.9L284.1 236.8Z"/><path class="al" data-t="2" d="M140.5 243L135.9 238.9L135.9 236.8L140.5 240.9Z"/><path class="al" data-t="0" d="M279.5 243L273.6 246.9L273.6 244.7L279.5 240.9Z"/><path class="al" data-t="2" d="M146.4 246.9L140.5 243L140.5 240.9L146.4 244.7Z"/><path class="al" data-t="0" d="M273.6 246.9L266.7 250.3L266.7 248.2L273.6 244.7Z"/><path class="al" data-t="2" d="M153.3 250.3L146.4 246.9L146.4 244.7L153.3 248.2Z"/></g>
+<g><path class="coffee sect" data-l="cs1"/><path class="coffee sect" data-l="cs2"/><path class="al" data-t="0" d="M307.9 256.2L279.2 286.6L279.2 244.1L307.9 213.8Z"/><path class="al" data-t="2" d="M140.8 286.6L112.1 256.2L112.1 213.8L140.8 244.1Z"/><path class="al" data-t="2" d="M140.8 244.1L112.1 213.8L94.4 103.5L128.2 139.4Z"/><path class="al" data-t="0" d="M307.9 213.8L279.2 244.1L291.8 139.4L325.6 103.5Z"/><path class="al" data-t="s" d="M199.2 228.1L143.9 252.3L143.9 285.2L140.8 286.6L140.8 244.1L128.2 139.4L126.6 140.1L126.6 134.8L130.6 133L143.4 247.2L199.2 222.8Z"/><path class="al" data-t="s" d="M220.8 228.1L276.1 252.3L276.1 285.2L279.2 286.6L279.2 244.1L291.8 139.4L293.4 140.1L293.4 134.8L289.4 133L276.6 247.2L220.8 222.8Z"/><path class="al" data-t="2" d="M126.6 140.1L92 103.5L92 98.2L126.6 134.8Z"/><path class="al" data-t="0" d="M328 103.5L293.4 140.1L293.4 134.8L328 98.2Z"/></g>
+<g><path class="coffee sect" data-l="cc1"/><path class="coffee sect" data-l="cc2"/><path class="al" data-t="0" d="M225.3 223.3L225.2 224.2L225.2 218.9L225.3 218Z"/><path class="al" data-t="3" d="M194.8 224.2L194.7 223.3L194.7 218L194.8 218.9Z"/><path class="al" data-t="0" d="M225.2 224.2L224.8 225.1L224.8 219.8L225.2 218.9Z"/><path class="al" data-t="3" d="M195.2 225.1L194.8 224.2L194.8 218.9L195.2 219.8Z"/><path class="al" data-t="0" d="M224.8 225.1L224.2 225.9L224.2 220.6L224.8 219.8Z"/><path class="al" data-t="3" d="M195.8 225.9L195.2 225.1L195.2 219.8L195.8 220.6Z"/><path class="al" data-t="0" d="M224.2 225.9L223.3 226.7L223.3 221.4L224.2 220.6Z"/><path class="al" data-t="2" d="M196.7 226.7L195.8 225.9L195.8 220.6L196.7 221.4Z"/><path class="al" data-t="0" d="M223.3 226.7L222.2 227.4L222.2 222.1L223.3 221.4Z"/><path class="al" data-t="2" d="M197.8 227.4L196.7 226.7L196.7 221.4L197.8 222.1Z"/><path class="al" data-t="0" d="M222.2 227.4L220.8 228.1L220.8 222.8L222.2 222.1Z"/><path class="al" data-t="2" d="M199.2 228.1L197.8 227.4L197.8 222.1L199.2 222.8Z"/><path class="al" data-t="0" d="M225.3 218L225.2 218.9L225.2 134.1L225.3 133.2Z"/><path class="al" data-t="3" d="M194.8 218.9L194.7 218L194.7 133.2L194.8 134.1Z"/><path class="al" data-t="0" d="M225.2 218.9L224.8 219.8L224.8 134.9L225.2 134.1Z"/><path class="al" data-t="3" d="M195.2 219.8L194.8 218.9L194.8 134.1L195.2 134.9Z"/><path class="al" data-t="0" d="M224.8 219.8L224.2 220.6L224.2 135.8L224.8 134.9Z"/><path class="al" data-t="3" d="M195.8 220.6L195.2 219.8L195.2 134.9L195.8 135.8Z"/><path class="al" data-t="0" d="M224.2 220.6L223.3 221.4L223.3 136.6L224.2 135.8Z"/><path class="al" data-t="2" d="M196.7 221.4L195.8 220.6L195.8 135.8L196.7 136.6Z"/><path class="al" data-t="0" d="M223.3 221.4L222.2 222.1L222.2 137.3L223.3 136.6Z"/><path class="al" data-t="2" d="M197.8 222.1L196.7 221.4L196.7 136.6L197.8 137.3Z"/><path class="al" data-t="0" d="M222.2 222.1L220.8 222.8L220.8 138L222.2 137.3Z"/><path class="al" data-t="2" d="M199.2 222.8L197.8 222.1L197.8 137.3L199.2 138Z"/><path class="al" data-t="s" d="M201.3 227.1L199.2 228.1L199.2 222.8L199.2 138L197.7 136.5L197.7 134.4L201.3 132.8Z"/><path class="al" data-t="s" d="M218.7 227.1L220.8 228.1L220.8 222.8L220.8 138L222.3 136.5L222.3 134.4L218.7 132.8Z"/><path class="al" data-t="0" d="M227.5 131.1L227.3 132.1L227.3 130L227.5 129Z"/><path class="al" data-t="3" d="M192.7 132.1L192.5 131.1L192.5 129L192.7 130Z"/><path class="al" data-t="0" d="M227.3 132.1L226.9 133.1L226.9 130.9L227.3 130Z"/><path class="al" data-t="3" d="M193.1 133.1L192.7 132.1L192.7 130L193.1 130.9Z"/><path class="al" data-t="0" d="M226.9 133.1L226.1 134L226.1 131.9L226.9 130.9Z"/><path class="al" data-t="3" d="M193.9 134L193.1 133.1L193.1 130.9L193.9 131.9Z"/><path class="al" data-t="0" d="M224.2 135.8L223.3 136.6L225.1 134.9L226.1 134Z"/><path class="al" data-t="1" d="M196.7 136.6L195.8 135.8L193.9 134L194.9 134.9Z"/><path class="al" data-t="0" d="M226.1 134L225.1 134.9L225.1 132.8L226.1 131.9Z"/><path class="al" data-t="2" d="M194.9 134.9L193.9 134L193.9 131.9L194.9 132.8Z"/><path class="al" data-t="0" d="M223.3 136.6L222.2 137.3L223.9 135.7L225.1 134.9Z"/><path class="al" data-t="1" d="M197.8 137.3L196.7 136.6L194.9 134.9L196.1 135.7Z"/><path class="al" data-t="0" d="M222.2 137.3L220.8 138L222.3 136.5L223.9 135.7Z"/><path class="al" data-t="0" d="M199.2 138L197.8 137.3L196.1 135.7L197.7 136.5Z"/><path class="al" data-t="0" d="M225.1 134.9L223.9 135.7L223.9 133.6L225.1 132.8Z"/><path class="al" data-t="2" d="M196.1 135.7L194.9 134.9L194.9 132.8L196.1 133.6Z"/><path class="al" data-t="0" d="M223.9 135.7L222.3 136.5L222.3 134.4L223.9 133.6Z"/><path class="al" data-t="2" d="M197.7 136.5L196.1 135.7L196.1 133.6L197.7 134.4Z"/></g>
+<g><path class="al" data-t="3" d="M127.2 59.6L210 44.6L210 85.3Z"/><path class="al" data-t="3" d="M210 44.6L292.8 59.6L210 85.3Z"/><path class="al" data-t="3" d="M93 95.9L127.2 59.6L210 85.3Z"/><path class="al" data-t="3" d="M292.8 59.6L327 95.9L210 85.3Z"/><path class="al" data-t="3" d="M327 95.9L292.8 132.2L210 85.3Z"/><path class="al" data-t="3" d="M127.2 132.2L93 95.9L210 85.3Z"/><path class="al" data-t="2" d="M127.2 134.5L93 98.2L93 95.9L127.2 132.2Z"/><path class="al" data-t="0" d="M327 98.2L292.8 134.5L292.8 132.2L327 95.9Z"/><path class="al" data-t="s" d="M210 88.7L130.6 133L127.2 134.5L127.2 132.2L210 85.3Z"/><path class="al" data-t="s" d="M210 88.7L289.4 133L292.8 134.5L292.8 132.2L210 85.3Z"/><path class="rb" data-t="t" d="M199.7 72L198.4 71.4L197.3 70.7L196.5 69.9L195.9 69.1L195.5 68.3L195.4 67.5L195.5 66.6L195.9 65.8L196.5 65L197.3 64.3L198.4 63.6L199.7 62.9L201.1 62.4L202.7 61.9L204.4 61.5L206.2 61.3L208.1 61.1L210 61.1L211.9 61.1L213.8 61.3L215.6 61.5L217.3 61.9L218.9 62.4L220.3 62.9L221.6 63.6L222.7 64.3L223.5 65L224.1 65.8L224.5 66.6L224.6 67.5L224.5 68.3L224.1 69.1L223.5 69.9L222.7 70.7L221.6 71.4L220.3 72L210 67.5Z"/><path class="rb" data-t="0" d="M227 83.2L226.8 84.1L226.8 72.3L227 71.3Z"/><path class="rb" data-t="3" d="M193.2 84.1L193 83.2L193 71.3L193.2 72.3Z"/><path class="rb" data-t="1" d="M226.4 69.4L226.8 70.3L224.5 66.6L224.1 65.8Z"/><path class="rb" data-t="3" d="M193.2 70.3L193.6 69.4L195.9 65.8L195.5 66.6Z"/><path class="rb" data-t="0" d="M224 88.2L223.1 89L224.7 86.9L225.7 86Z"/><path class="rb" data-t="1" d="M196.9 89L196 88.2L194.3 86L195.3 86.9Z"/><path class="rb" data-t="1" d="M226.8 70.3L227 71.3L224.6 67.5L224.5 66.6Z"/><path class="rb" data-t="3" d="M193 71.3L193.2 70.3L195.5 66.6L195.4 67.5Z"/><path class="rb" data-t="0" d="M226.8 84.1L226.4 85.1L226.4 73.2L226.8 72.3Z"/><path class="rb" data-t="3" d="M193.6 85.1L193.2 84.1L193.2 72.3L193.6 73.2Z"/><path class="rb" data-t="0" d="M223.1 89L222 89.7L223.5 87.7L224.7 86.9Z"/><path class="rb" data-t="1" d="M198 89.7L196.9 89L195.3 86.9L196.5 87.7Z"/><path class="rb" data-t="1" d="M227 71.3L226.8 72.3L224.5 68.3L224.6 67.5Z"/><path class="rb" data-t="3" d="M193.2 72.3L193 71.3L195.4 67.5L195.5 68.3Z"/><path class="rb" data-t="0" d="M226.4 85.1L225.7 86L225.7 74.1L226.4 73.2Z"/><path class="rb" data-t="3" d="M194.3 86L193.6 85.1L193.6 73.2L194.3 74.1Z"/><path class="rb" data-t="0" d="M222 89.7L220.7 90.4L222 88.4L223.5 87.7Z"/><path class="rb" data-t="1" d="M199.3 90.4L198 89.7L196.5 87.7L198 88.4Z"/><path class="rb" data-t="1" d="M226.8 72.3L226.4 73.2L224.1 69.1L224.5 68.3Z"/><path class="rb" data-t="3" d="M193.6 73.2L193.2 72.3L195.5 68.3L195.9 69.1Z"/><path class="rb" data-t="0" d="M225.7 86L224.7 86.9L224.7 75L225.7 74.1Z"/><path class="rb" data-t="2" d="M195.3 86.9L194.3 86L194.3 74.1L195.3 75Z"/><path class="rb" data-t="s" d="M210 85.7L199.3 90.4L198 88.4L198 76.5L199.7 72L210 67.5Z"/><path class="rb" data-t="s" d="M210 85.7L220.7 90.4L222 88.4L222 76.5L220.3 72L210 67.5Z"/><path class="rb" data-t="1" d="M226.4 73.2L225.7 74.1L223.5 69.9L224.1 69.1Z"/><path class="rb" data-t="3" d="M194.3 74.1L193.6 73.2L195.9 69.1L196.5 69.9Z"/><path class="rb" data-t="0" d="M224.7 86.9L223.5 87.7L223.5 75.8L224.7 75Z"/><path class="rb" data-t="2" d="M196.5 87.7L195.3 86.9L195.3 75L196.5 75.8Z"/><path class="rb" data-t="2" d="M198 88.4L196.5 87.7L196.5 75.8L198 76.5Z"/><path class="rb" data-t="0" d="M223.5 87.7L222 88.4L222 76.5L223.5 75.8Z"/><path class="rb" data-t="1" d="M225.7 74.1L224.7 75L222.7 70.7L223.5 69.9Z"/><path class="rb" data-t="3" d="M195.3 75L194.3 74.1L196.5 69.9L197.3 70.7Z"/><path class="rb" data-t="1" d="M224.7 75L223.5 75.8L221.6 71.4L222.7 70.7Z"/><path class="rb" data-t="3" d="M196.5 75.8L195.3 75L197.3 70.7L198.4 71.4Z"/><path class="rb" data-t="1" d="M223.5 75.8L222 76.5L220.3 72L221.6 71.4Z"/><path class="rb" data-t="3" d="M198 76.5L196.5 75.8L198.4 71.4L199.7 72Z"/></g>
+</svg><div class="moka-row"><div class="moka-dial" tabindex="0" role="slider" aria-label="Heat dial. Drag or use the arrow keys to add heat." aria-valuemin="0" aria-valuemax="62" aria-valuenow="0" aria-valuetext="cold">
+<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="d-face" r="46"/><path class="d-arc" d=""/><circle class="d-knob" r="26"/><line class="d-ptr" x1="0" y1="-8" x2="0" y2="-24"/></svg>
+<span class="moka-dial-label">Heat</span></div><p class="moka-readout" aria-live="off"></p></div></div>
+      </div>
+
+      <div class="hero-foot">
+        <p class="lede">BOLLO is an eight-sided aluminium moka pot for gas and electric hobs. Water below, coffee in the middle, a strong cup collecting at the top. No pods, no plug, no screen.</p>
+        <div class="actions">
+          <a href="#order" class="btn">Order a BOLLO</a>
+          <a href="#how" class="btn ghost">See how it works</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="how on-black">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2>Three chambers, one direction.</h2>
+      <p class="lede">A moka pot has no pump. The stove does the work: it heats the water, the water makes steam, and the steam pushes the water up through the coffee.</p>
+
+      <div class="steps">
+        <article class="step">
+          <h3>Heat</h3>
+          <p>Fill the base with water up to the valve and set it on a medium-low flame. As the water warms, the air and vapour trapped above it begin to expand.</p>
+        </article>
+        <article class="step">
+          <h3>Pressure</h3>
+          <p>That expanding pocket presses down on the water and forces it up the funnel, through the bed of ground coffee and the filter plate, extracting as it goes.</p>
+        </article>
+        <article class="step">
+          <h3>Pour</h3>
+          <p>Coffee rises through the central column into the upper chamber. When the flow turns pale and starts to sputter, take it off the heat, stir, and pour.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sizes -->
+  <section id="sizes">
+    <div class="wrap">
+      <p class="eyebrow">Sizes</p>
+      <h2>One shape, three sizes.</h2>
+      <p class="lede">"Cup" here means a small espresso-style cup, not a mug. Pick the size for the number of short coffees you usually make at once; a moka pot works best filled to its line, not half-full.</p>
+
+      <div class="sizes">
+        <article class="size">
+          <div class="shelf" aria-hidden="true">
+            <span class="num">1</span>
+            <span class="mini"><svg width="81" height="135" viewBox="0 0 240 300"><use href="#mini-pot"/></svg></span>
+          </div>
+          <h3>BOLLO 1</h3>
+          <p class="tag">One cup, for one person.</p>
+          <dl>
+            <dt>Makes</dt><dd>1 cup</dd>
+            <dt>Best for</dt><dd>A solo morning</dd>
+          </dl>
+          <a href="#order" class="btn ghost" data-size="1">Choose 1-cup</a>
+        </article>
+        <article class="size">
+          <div class="shelf" aria-hidden="true">
+            <span class="num">3</span>
+            <span class="mini"><svg width="112" height="180" viewBox="0 0 240 300"><use href="#mini-pot"/></svg></span>
+          </div>
+          <h3>BOLLO 3</h3>
+          <p class="tag">Three cups, for one or two.</p>
+          <dl>
+            <dt>Makes</dt><dd>3 cups</dd>
+            <dt>Best for</dt><dd>Two people, or one with milk</dd>
+          </dl>
+          <a href="#order" class="btn ghost" data-size="3">Choose 3-cup</a>
+        </article>
+        <article class="size">
+          <div class="shelf" aria-hidden="true">
+            <span class="num">6</span>
+            <span class="mini"><svg width="140" height="225" viewBox="0 0 240 300"><use href="#mini-pot"/></svg></span>
+          </div>
+          <h3>BOLLO 6</h3>
+          <p class="tag">Six cups, for the table.</p>
+          <dl>
+            <dt>Makes</dt><dd>6 cups</dd>
+            <dt>Best for</dt><dd>A household or guests</dd>
+          </dl>
+          <a href="#order" class="btn ghost" data-size="6">Choose 6-cup</a>
+        </article>
+      </div>
+
+      <!-- shared simplified pot symbol for the size cards -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <g id="mini-pot">
+            <rect x="108" y="52" width="24" height="10" rx="4" fill="#1f1a17"/>
+            <path d="M70 72 L170 72 L162 62 L78 62 Z" fill="#8e969b"/>
+            <path d="M70 76 L46 70 L54 88 L72 96 Z" fill="#8e969b"/>
+            <path d="M70 72 L170 72 L160 152 L80 152 Z" fill="#c3c9cd"/>
+            <path d="M168 84 L200 84 Q208 84 206 94 L190 158 Q188 166 180 164 L172 162" fill="none" stroke="#1f1a17" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+            <rect x="76" y="150" width="88" height="12" rx="2" fill="#b5452a"/>
+            <path d="M80 162 L160 162 L176 262 L64 262 Z" fill="#c3c9cd"/>
+            <rect x="60" y="262" width="120" height="6" rx="2" fill="#5f676d"/>
+          </g>
+        </defs>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Brewing guide -->
+  <section id="guide">
+    <div class="wrap guide">
+      <div class="guide-intro">
+        <p class="eyebrow">Brewing guide</p>
+        <h2>Six steps to a good pot.</h2>
+        <p class="lede">The same method works for every size. Open a step for the detail.</p>
+        <div class="guide-controls">
+          <button type="button" id="expandAll">Expand all</button>
+          <button type="button" id="collapseAll">Collapse all</button>
+        </div>
+      </div>
+
+      <div class="accordion" id="accordion">
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p1" id="b1"><span class="num">1</span>Fill the base with water<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p1" role="region" aria-labelledby="b1"><div>
+            <p>Unscrew the pot and pour water into the base, stopping just below the safety valve. Never cover the valve: it is what releases pressure if something blocks the flow.</p>
+            <span class="tip">Starting with water that is already hot shortens the time the coffee sits over the flame and can reduce bitterness. Handle the base with a cloth if you do.</span>
+          </div></div>
+        </div>
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p2" id="b2"><span class="num">2</span>Fill the funnel with coffee<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p2" role="region" aria-labelledby="b2"><div>
+            <p>Drop the funnel basket into the base and fill it with ground coffee, a little coarser than espresso and finer than drip. Fill it to the rim and level it off with a finger.</p>
+            <span class="tip">Don't tamp. Packing the grounds down makes it harder for water to pass through.</span>
+          </div></div>
+        </div>
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p3" id="b3"><span class="num">3</span>Wipe the rim and screw it shut<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p3" role="region" aria-labelledby="b3"><div>
+            <p>Brush any loose grounds off the rim of the base so the gasket seals evenly. Screw the top on firmly, holding the pot by the body rather than the handle.</p>
+          </div></div>
+        </div>
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p4" id="b4"><span class="num">4</span>Heat gently with the lid open<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p4" role="region" aria-labelledby="b4"><div>
+            <p>Set the pot on a medium-low heat. On gas, keep the flame smaller than the base so it doesn't lick the handle. Leaving the lid open lets you watch for the first coffee.</p>
+          </div></div>
+        </div>
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p5" id="b5"><span class="num">5</span>Take it off at the first sputter<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p5" role="region" aria-labelledby="b5"><div>
+            <p>Coffee will start to rise in a steady, dark stream. When it turns pale gold and begins to gurgle, lift the pot off the heat and close the lid.</p>
+            <span class="tip">Running the base under cold water for a moment stops the extraction quickly, so the last bitter drops don't make it into the cup.</span>
+          </div></div>
+        </div>
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p6" id="b6"><span class="num">6</span>Stir, pour, then rinse<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p6" role="region" aria-labelledby="b6"><div>
+            <p>Give the coffee in the upper chamber a quick stir to even it out, then pour. Once the pot has cooled, rinse every part with warm water and let it air-dry apart.</p>
+            <span class="tip">Aluminium shouldn't go in the dishwasher. Skip the soap too; plain water is enough.</span>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order -->
+  <section id="order" class="order on-red">
+    <div class="wrap order-grid">
+      <div>
+        <p class="eyebrow">Order</p>
+        <h2>Reserve your BOLLO.</h2>
+        <p class="lede">Choose a size and tell us where to send it. This is a concept page: the form doesn't send anything or take payment. It only shows what ordering would look like.</p>
+      </div>
+
+      <div class="on-black">
+        <form id="orderForm" novalidate>
+          <fieldset>
+            <legend>Size</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="size" value="1"><span>1 cup<small>Solo</small></span></label>
+              <label class="choice"><input type="radio" name="size" value="3" checked><span>3 cup<small>For two</small></span></label>
+              <label class="choice"><input type="radio" name="size" value="6"><span>6 cup<small>For the table</small></span></label>
+            </div>
+          </fieldset>
+
+          <div class="row">
+            <div>
+              <label for="name">Full name</label>
+              <input id="name" name="name" autocomplete="name" required>
+              <div class="error" id="name-error"></div>
+            </div>
+            <div>
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
+              <div class="error" id="email-error"></div>
+            </div>
+          </div>
+
+          <div>
+            <label for="address">Delivery address</label>
+            <textarea id="address" name="address" autocomplete="street-address" required></textarea>
+            <div class="error" id="address-error"></div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="qty">Quantity</label>
+              <select id="qty" name="qty">
+                <option>1</option><option>2</option><option>3</option><option>4</option>
+              </select>
+            </div>
+            <div>
+              <label for="hob">Your hob</label>
+              <select id="hob" name="hob">
+                <option>Gas</option>
+                <option>Electric coil</option>
+                <option>Ceramic</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-foot">
+            <small>No payment is taken.</small>
+            <button type="submit" class="btn">Place order</button>
+          </div>
+        </form>
+
+        <div class="success" id="success" hidden tabindex="-1" role="status">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="29" fill="none" stroke="#e4002b" stroke-width="3"/>
+            <path d="M20 33 l8 8 l16 -18" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3>Order received.</h3>
+          <p id="successText"></p>
+          <button type="button" class="btn ghost" id="again">Place another order</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Concept project</span>
+    <span>BOLLO is a fictional product.</span>
+  </div>
+</footer>
+
+<script>
+  // Accordion
+  const buttons = document.querySelectorAll('.acc-btn');
+  function setOpen(btn, open) {
+    btn.setAttribute('aria-expanded', String(open));
+    document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('open', open);
+  }
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    setOpen(btn, btn.getAttribute('aria-expanded') !== 'true');
+  }));
+  setOpen(buttons[0], true);
+  document.getElementById('expandAll').addEventListener('click', () => buttons.forEach(b => setOpen(b, true)));
+  document.getElementById('collapseAll').addEventListener('click', () => buttons.forEach(b => setOpen(b, false)));
+
+  // Size cards preselect the form
+  document.querySelectorAll('[data-size]').forEach(link => link.addEventListener('click', () => {
+    const radio = document.querySelector(`input[name="size"][value="${link.dataset.size}"]`);
+    if (radio) radio.checked = true;
+  }));
+
+  // Order form
+  const form = document.getElementById('orderForm');
+  const success = document.getElementById('success');
+  const fields = {
+    name: v => v.trim().length >= 2 || 'Please enter your name.',
+    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || 'Please enter a valid email address.',
+    address: v => v.trim().length >= 8 || 'Please enter a delivery address.'
+  };
+  function validate(id) {
+    const el = document.getElementById(id);
+    const result = fields[id](el.value);
+    const msg = result === true ? '' : result;
+    document.getElementById(id + '-error').textContent = msg;
+    el.classList.toggle('invalid', !!msg);
+    el.setAttribute('aria-invalid', String(!!msg));
+    if (msg) el.setAttribute('aria-describedby', id + '-error'); else el.removeAttribute('aria-describedby');
+    return !msg;
+  }
+  Object.keys(fields).forEach(id => {
+    document.getElementById(id).addEventListener('blur', () => validate(id));
+    document.getElementById(id).addEventListener('input', e => {
+      if (e.target.classList.contains('invalid')) validate(id);
+    });
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const results = Object.keys(fields).map(validate);
+    if (results.includes(false)) {
+      document.querySelector('.invalid').focus();
+      return;
+    }
+    const data = new FormData(form);
+    const qty = Number(data.get('qty'));
+    const size = data.get('size');
+    const first = data.get('name').trim().split(/\s+/)[0];
+    document.getElementById('successText').textContent =
+      `Thanks, ${first}. Your order for ${qty} × BOLLO ${size}-cup is noted. ` +
+      `In a real shop, a confirmation would go to ${data.get('email').trim()}.`;
+    form.hidden = true;
+    success.hidden = false;
+    success.focus();
+  });
+  document.getElementById('again').addEventListener('click', () => {
+    form.reset();
+    success.hidden = true;
+    form.hidden = false;
+    document.getElementById('name').focus();
+  });
+</script>
+<script>
+// Moka pot geometry: dimensions, the quarter cutaway, and the liquid shapes.
+// Pure: no imports. The build uses it in Node, and the page inlines the same source
+// (exports stripped) to rebuild the liquids every frame, so the drawing and the model
+// read one set of numbers.
+//
+// World units are millimetres, z up, the pot's axis at x = y = 0.
+// The camera looks from +x +y (azimuth 45°), so the cutaway removes the quadrant
+// x > 0, y > 0: the two cut planes are the half-planes along +x (θ = 0°) and +y (θ = 90°).
+// Octagon vertices sit at θ = k · 45°, so both cut planes run through vertices.
+
+const TAU = Math.PI * 2;
+const DEG = Math.PI / 180;
+const UNIT_K = Math.sqrt(1.6);
+const OCT_AREA = 2 * Math.SQRT2; // area of a regular octagon per circumradius²
+
+// ---------- camera (the kit's projection, copied so this file stands alone) ----------
+function cam(P) {
+  const a = (P.azimuth ?? 45) * DEG, e = (P.elevation ?? 30) * DEG;
+  return { sA: Math.sin(a), cA: Math.cos(a), sE: Math.sin(e), cE: Math.cos(e), k: P.scale * UNIT_K };
+}
+function iso([x, y, z], P) {
+  const c = cam(P);
+  return [P.origin[0] + (x * c.sA - y * c.cA) * c.k, P.origin[1] + ((x * c.cA + y * c.sA) * c.sE - z * c.cE) * c.k];
+}
+function viewOf(P) {
+  const c = cam(P);
+  return [c.cA * c.cE, c.sA * c.cE, c.sE];
+}
+function lightOf(P) {
+  const c = cam(P);
+  const v = [-c.sA, c.cA, 1.35];
+  const n = Math.hypot(...v);
+  return v.map((x) => x / n);
+}
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit3 = (a) => { const n = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
+const depth = (p, P) => dot3(p, viewOf(P));
+// floor point under a screen point, on the plane at height z (for dragging the knob)
+function unproject([sx, sy], z, P) {
+  const c = cam(P);
+  const u = (sx - P.origin[0]) / c.k, w = ((sy - P.origin[1]) / c.k + z * c.cE) / c.sE;
+  // u = x sA − y cA ; w = x cA + y sA
+  return [u * c.sA + w * c.cA, -u * c.cA + w * c.sA];
+}
+const f1 = (v) => { const t = (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""); return t === "-0" ? "0" : t; };
+function pathOf(pts, closed = true) {
+  return pts.length ? pts.map(([x, y], i) => `${i ? "L" : "M"}${f1(x)} ${f1(y)}`).join("") + (closed ? "Z" : "") : "";
+}
+
+// ---------- shape of a section at angle θ ----------
+// A profile vertex is [r, z, kind]: kind "o" is an octagon (r = circumradius), "c" a circle.
+// The radius of a regular octagon (vertices at k·45°) in direction θ:
+function octR(R, theta) {
+  const t = ((theta % (TAU / 8)) + TAU / 8) % (TAU / 8) - TAU / 16;
+  return (R * Math.cos(TAU / 16)) / Math.cos(t);
+}
+const radiusAt = (r, kind, theta) => (kind === "o" ? octR(r, theta) : r);
+const pointAt = (r, kind, theta, z) => { const rr = radiusAt(r, kind, theta); return [rr * Math.cos(theta), rr * Math.sin(theta), z]; };
+
+// The remaining body spans θ from 90° to 360°. Angles at which a surface is sampled:
+const KEEP = [90 * DEG, 360 * DEG];
+function anglesFor(kind, from = KEEP[0], to = KEEP[1]) {
+  const step = kind === "o" ? 45 * DEG : 7.5 * DEG;
+  const out = [];
+  for (let a = from; a < to - 1e-9; a += step) out.push(a);
+  out.push(to);
+  return out;
+}
+
+// ---------- dimensions (mm) ----------
+const D = {
+  boiler: {
+    // closed section polygon, traversed so that the material is on the left (outward normals point right)
+    profile: [
+      [0, 0, "c"], [45, 0, "o"], [47, 2, "o"], [40.5, 56, "o"], [38.5, 56, "c"],
+      [38.5, 58, "c"], [39.5, 59.5, "c"], [38.5, 61, "c"], [39.5, 62.5, "c"], [38.5, 64, "c"],
+      [38.5, 66, "c"], [35.5, 66, "c"], [35.5, 54, "c"], [38.3, 54, "o"], [44.6, 2.5, "o"], [0, 2.5, "c"],
+    ],
+    floor: 2.5,
+    inner: [[44.6, 2.5], [38.3, 54]], // inside octagon: [R, z] at its ends
+    neck: { r: 35.5, z0: 54, z1: 66 },
+  },
+  funnel: {
+    profile: [
+      [3.8, 5, "c"], [5, 5, "c"], [5, 50, "c"], [33, 50, "c"], [33, 66, "c"], [38.5, 66, "c"],
+      [38.5, 67.5, "c"], [31.8, 67.5, "c"], [31.8, 51.2, "c"], [3.8, 51.2, "c"],
+    ],
+    stem: { r0: 3.8, r1: 5, z0: 5, z1: 51.2 },
+    bed: { r: 31.8, z0: 51.2, z1: 67.3 },
+  },
+  gasket: { profile: [[30.5, 67.5, "c"], [38.5, 67.5, "c"], [38.5, 70.5, "c"], [30.5, 70.5, "c"]] },
+  plate: { profile: [[0, 70.5, "c"], [34, 70.5, "c"], [34, 71.5, "c"], [0, 71.5, "c"]] },
+  upper: {
+    profile: [
+      [6.5, 71.5, "c"], [39.6, 71.5, "c"], [39.6, 56, "c"], [41.5, 56, "o"], [41.5, 76, "o"],
+      [49, 128, "o"], [50, 128, "o"], [50, 130.5, "o"], [47.6, 130.5, "o"], [39.9, 74, "o"], [6.5, 74, "c"],
+    ],
+    inner: [[39.9, 74], [47.6, 130.5]],
+    floor: 74,
+  },
+  column: { profile: [[5.2, 71.5, "c"], [6.5, 71.5, "c"], [6.5, 74, "c"], [6.5, 114, "c"], [7.4, 115, "c"], [7.4, 116, "c"], [5.2, 116, "c"]], r0: 5.2, r1: 6.5, z0: 71.5, z1: 116 },
+  lid: { profile: [[0, 135, "c"], [47.6, 130.5, "o"], [49.6, 130.5, "o"], [49.6, 131.6, "o"], [0, 136.6, "c"]] },
+  knob: { profile: [[0, 136.4, "c"], [6.4, 136.4, "c"], [7.2, 137.6, "c"], [7.2, 143.2, "c"], [6.2, 145, "c"], [0, 145, "c"]] },
+  hob: { plan: { x: -86, y: -74, w: 172, d: 160, r: 10 }, z0: -30, top: -6, foot: 6 },
+  plate0: { r: 60, z0: -6, z1: 0, trim: 64 },
+};
+
+// explode moves (world z), the order the springs open in, and their constants
+const PIECES = { boiler: [0, 0, 0], funnel: [0, 0, 26], seal: [0, 0, 46], upper: [0, 0, 66] };
+const STAGGER = ["upper", "seal", "funnel", "boiler"];
+const SPRING = { stagger: 0.045, stiffness: 64, damping: 14.2, substeps: 4 };
+
+// ---------- inside radii and volumes ----------
+const lerp = (a, b, t) => a + (b - a) * t;
+function boilerInR(z) {
+  const [[R0, z0], [R1, z1]] = D.boiler.inner;
+  return lerp(R0, R1, Math.min(1, Math.max(0, (z - z0) / (z1 - z0))));
+}
+function upperInR(z) {
+  const [[R0, z0], [R1, z1]] = D.upper.inner;
+  return lerp(R0, R1, Math.min(1, Math.max(0, (z - z0) / (z1 - z0))));
+}
+function integrate(f, a, b, n = 200) {
+  if (b <= a) return 0;
+  let s = 0;
+  const h = (b - a) / n;
+  for (let i = 0; i < n; i++) s += f(a + (i + 0.5) * h) * h;
+  return s;
+}
+// water in the boiler below level z (ml): the octagon, less the stem
+const boilerVolume = (z) => integrate((h) => OCT_AREA * boilerInR(h) ** 2 - Math.PI * D.funnel.stem.r1 ** 2 * (h >= D.funnel.stem.z0 ? 1 : 0), D.boiler.floor, z) / 1000;
+// coffee in the collector below level z (ml): the octagon, less the column
+const upperVolume = (z) => integrate((h) => OCT_AREA * upperInR(h) ** 2 - Math.PI * D.column.r1 ** 2, D.upper.floor, z) / 1000;
+function levelFor(volumeOf, volume, z0, z1) {
+  let lo = z0, hi = z1;
+  for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (volumeOf(mid) < volume) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+// air above the water when the pot is filled to level z (ml): boiler below the neck,
+// the neck, the space round the gasket, less the basket and stem, plus the air between the dry grounds
+function headspace(level, poreShare = 0.6) {
+  const b = D.boiler, f = D.funnel;
+  const body = integrate((h) => OCT_AREA * boilerInR(h) ** 2, level, b.neck.z0) / 1000;
+  const neck = (Math.PI * b.neck.r ** 2 * (b.neck.z1 - b.neck.z0)) / 1000;
+  const basket = (Math.PI * 33 ** 2 * (66 - 50)) / 1000;
+  const stem = (Math.PI * f.stem.r1 ** 2 * (50 - level)) / 1000;
+  const pores = (Math.PI * f.bed.r ** 2 * (f.bed.z1 - f.bed.z0) * poreShare) / 1000;
+  return body + neck - basket - stem + pores;
+}
+
+// ---------- faces of a body of revolution, cut by the quarter ----------
+// Each face: { pts: [p3…], n: normal, role: "in" | "out" | "cap" | "sect", shape: "o" | "c" }
+// role: "out" faces point away from the axis, "in" toward it, "cap" up, "sect" lies on a cut plane.
+function ringPts(r, kind, z, angles) { return angles.map((a) => pointAt(r, kind, a, z)); }
+function bodyFaces(profile, { cut = true } = {}) {
+  const faces = [];
+  const n = profile.length;
+  const from = cut ? KEEP[0] : 0, to = cut ? KEEP[1] : TAU;
+  for (let i = 0; i < n; i++) {
+    const [r1, z1, k1] = profile[i];
+    const [r2, z2, k2] = profile[(i + 1) % n];
+    if (r1 === 0 && r2 === 0) continue;
+    const dr = r2 - r1, dz = z2 - z1;
+    // material on the left of the traversal: outward normal in (r, z) is (dz, −dr)
+    const nr = dz, nz = -dr;
+    if (Math.abs(dz) < 1e-9) {
+      // horizontal: an annulus (or disc) between two rings, possibly of different shapes
+      if (nz <= 0) continue; // facing down: never seen from above
+      const outer = r1 > r2 ? [r1, k1] : [r2, k2];
+      const inner = r1 > r2 ? [r2, k2] : [r1, k1];
+      const A = anglesFor(outer[1], from, to), B = anglesFor(inner[1], from, to);
+      const pts = [...ringPts(outer[0], outer[1], z1, A), ...ringPts(inner[0], inner[1], z1, B).reverse()];
+      if (inner[0] === 0) pts.splice(A.length, B.length, [0, 0, z1]);
+      faces.push({ pts, n: [0, 0, 1], role: "cap", shape: outer[1], z: z1, r: [inner[0], outer[0]] });
+      continue;
+    }
+    const kind = k1 === "o" || k2 === "o" ? "o" : "c";
+    const A = anglesFor(kind, from, to);
+    for (let j = 0; j < A.length - 1; j++) {
+      const a = A[j], b = A[j + 1];
+      const p = [pointAt(r1, kind, a, z1), pointAt(r1, kind, b, z1), pointAt(r2, kind, b, z2), pointAt(r2, kind, a, z2)];
+      // the facet's normal: horizontal along the facet's mid angle, tilted by the slope of its inradius
+      const mid = (a + b) / 2;
+      const c = kind === "o" ? Math.cos(TAU / 16) : 1;
+      const role = nr > 0 ? "out" : "in";
+      faces.push({ pts: r1 === 0 ? [p[0], p[2], p[3]] : r2 === 0 ? [p[0], p[1], p[2]] : p, n: unit3([nr * Math.cos(mid), nr * Math.sin(mid), nz * c]), role, shape: kind, theta: mid });
+    }
+  }
+  if (cut) {
+    // the two section faces, on θ = 90° (plane x = 0, seen from +x) and θ = 0° (plane y = 0, seen from +y)
+    for (const [theta, normal] of [[90 * DEG, [1, 0, 0]], [0, [0, 1, 0]]]) {
+      faces.push({ pts: profile.map(([r, z, k]) => pointAt(r, k, theta, z)), n: normal, role: "sect", theta });
+    }
+  }
+  return faces;
+}
+
+// ---------- liquids ----------
+// A liquid between an inner circle (radius r0, 0 for none) and a wall radius R(z) (octagon or circle),
+// from z0 to level. Returns its top (split into the part behind the axis and the two front sectors),
+// and its two sections, as world polygons.
+function liquid({ r0 = 0, wall, kind = "o", z0, level, splitTop = true }) {
+  if (!(level > z0 + 0.05)) return null;
+  const R = wall(level);
+  const top = (from, to) => {
+    const A = anglesFor(kind, from, to), B = anglesFor("c", from, to);
+    const outer = A.map((a) => pointAt(R, kind, a, level));
+    const inner = r0 > 0 ? B.map((a) => pointAt(r0, "c", a, level)).reverse() : [[0, 0, level]];
+    return [...outer, ...inner];
+  };
+  const tops = splitTop
+    ? { back: top(135 * DEG, 315 * DEG), front: [top(90 * DEG, 135 * DEG), top(315 * DEG, 360 * DEG)] }
+    : { back: top(KEEP[0], KEEP[1]), front: [] };
+  const zs = [];
+  const n = 12;
+  for (let i = 0; i <= n; i++) zs.push(z0 + ((level - z0) * i) / n);
+  const sections = [90 * DEG, 0].map((theta) => [
+    ...zs.map((z) => pointAt(wall(z), kind, theta, z)),
+    ...[level, z0].map((z) => pointAt(r0, "c", theta, z)),
+  ]);
+  return { tops, sections };
+}
+// a horizontal band of a round section (the bed of grounds: dry above, wet below)
+function bandSections(r0, r1, z0, z1) {
+  if (!(z1 > z0 + 0.02)) return [];
+  return [90 * DEG, 0].map((theta) => [pointAt(r0, "c", theta, z0), pointAt(r1, "c", theta, z0), pointAt(r1, "c", theta, z1), pointAt(r0, "c", theta, z1)]);
+}
+function discTop(r, z, kind = "c") {
+  const A = anglesFor(kind);
+  return [...A.map((a) => pointAt(r, kind, a, z)), [0, 0, z]];
+}
+
+// The brew model. Pure: one input, the heat the pot has taken in (kJ), gives everything
+// the figure shows and the readout prints. The page inlines this same source.
+//
+// Physics, in order:
+// 1. Heating. The water, the aluminium base and the sealed air warm together:
+//    dE = (C_POT + c_w · m_boiler) dT, plus the latent heat of the vapour that fills the headspace.
+// 2. Pressure. The headspace holds the air sealed in at 20 °C plus water vapour:
+//    p = n_air · T / V + p_vap(T)   (ideal gas; Antoine equation for p_vap).
+// 3. Funnel. The gauge pressure lifts the water up the stem: h = Δp / (ρ g).
+//    The stem fills to the basket at DP_CLIMB (≈ 0.2 kPa), within the first half degree.
+// 4. Grounds. Water soaks up through the bed as the pressure builds; the bed holds BED ml,
+//    and the front reaches its top when the gauge pressure reaches DP_FLOW, the pressure the
+//    wet bed needs before coffee flows through it (model assumption: 0.5 bar).
+//    Volume and pressure are solved together: the water that leaves the boiler grows the headspace.
+// 5. Brewing. Past that point the bed holds the gauge pressure near DP_FLOW, so the headspace
+//    must grow as the vapour pressure rises: V(T) = n_air · T / (p_atm + DP_FLOW − p_vap(T)).
+//    Every ml it grows pushes one ml of water up through the grounds into the collector.
+// 6. Sputter. When the water falls to the bottom of the stem, steam and air blow through the
+//    grounds and the pressure falls away (shown as a decay, not modelled in detail).
+
+function makeModel(G) {
+  const P_ATM = 101.325; // kPa
+  const T0 = 20; // °C, the water and air at the start
+  const WATER = 150; // ml in the boiler, filled to just below the valve
+  const BED = 22; // ml the 15 g bed of grounds soaks up
+  const COLUMN = 3.4; // ml to fill the collector's column before coffee spills over
+  const DP_FLOW = 50; // kPa gauge: pressure the wet bed of grounds needs before it lets coffee through
+  const C_POT = 0.2; // kJ/K: the aluminium base and funnel that heat with the water
+  const C_W = 4.18e-3; // kJ/(g·K)
+  const L_V = 2.257; // kJ/g
+  const R_V = 0.4615; // kPa·l/(g·K) for water vapour (kJ/(kg·K))
+  const SPUTTER = 4; // kJ shown past the end of the brew
+
+  const LEVEL0 = G.levelFor(G.boilerVolume, WATER, G.D.boiler.floor, 54);
+  const STEM_BOTTOM = G.D.funnel.stem.z0;
+  const RESIDUAL = G.boilerVolume(STEM_BOTTOM); // water left below the end of the stem
+  const BASKET = G.D.funnel.bed.z0;
+  const DP_CLIMB = (BASKET - LEVEL0) * 9.81e-3 * 0.958; // kPa: column of hot water from level to the basket
+  const HEAD0 = G.headspace(LEVEL0); // ml of air above the water
+  const K = (t) => t + 273.15;
+
+  const pVap = (t) => {
+    const [a, b, c] = t <= 100 ? [8.07131, 1730.63, 233.426] : [8.14019, 1810.94, 244.485];
+    return 10 ** (a - b / (c + t)) * 0.133322;
+  };
+  const tSat = (p) => { let lo = 50, hi = 160; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (pVap(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; };
+  const pAir0 = P_ATM - pVap(T0);
+  const nAir = (pAir0 * HEAD0) / K(T0); // kPa·ml/K
+
+  // the sealed state at temperature t (before coffee flows): solve for the soak s (0..1)
+  function sealed(t) {
+    const gauge = (s) => (nAir * K(t)) / (HEAD0 + s * BED) + pVap(t) - P_ATM;
+    const need = (s) => DP_CLIMB + s * (DP_FLOW - DP_CLIMB);
+    const g0 = gauge(0);
+    if (g0 <= DP_CLIMB) return { gauge: Math.max(0, g0), climb: Math.max(0, g0) / DP_CLIMB, soak: 0, out: 0 };
+    if (gauge(1) >= need(1)) return null; // past the start of the flow
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (gauge(m) > need(m)) lo = m; else hi = m; }
+    const s = (lo + hi) / 2;
+    return { gauge: need(s), climb: 1, soak: s, out: s * BED };
+  }
+  // the flowing state at temperature t: headspace from the gas law at the bed's pressure
+  function flowing(t) {
+    const v = (nAir * K(t)) / (P_ATM + DP_FLOW - pVap(t));
+    return { gauge: DP_FLOW, climb: 1, soak: 1, out: BED + (v - HEAD0 - BED) };
+  }
+
+  // tabulate E(T) by integrating the heat taken in, then invert it
+  const rows = [];
+  let E = 0, tOn = null, tEnd = null;
+  let prev = { t: T0, s: sealed(T0) };
+  const vapour = (t, out) => (pVap(t) * (HEAD0 + out)) / 1000 / (R_V * K(t)); // g of vapour in the headspace
+  rows.push({ E: 0, t: T0, ...prev.s });
+  for (let t = T0 + 0.02; t < 130; t += 0.02) {
+    let st = sealed(t);
+    if (!st) { if (tOn === null) tOn = t; st = flowing(t); }
+    const boiler = WATER - st.out;
+    if (boiler <= RESIDUAL) { tEnd = t; break; }
+    const mass = boiler; // g of water still in the boiler
+    E += (C_POT + C_W * mass) * 0.02 + L_V * Math.max(0, vapour(t, st.out) - vapour(prev.t, prev.s.out));
+    rows.push({ E, t, ...st });
+    prev = { t, s: st };
+  }
+  const E_ON = rows.find((r) => r.t >= tOn).E;
+  const E_END = rows[rows.length - 1].E;
+  const E_MAX = E_END + SPUTTER;
+  const last = rows[rows.length - 1];
+
+  function at(e) {
+    const heat = Math.max(0, Math.min(E_MAX, e));
+    let r;
+    if (heat <= E_END) {
+      let lo = 0, hi = rows.length - 1;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (rows[m].E <= heat) lo = m; else hi = m; }
+      const a = rows[lo], b = rows[hi], f = b.E > a.E ? (heat - a.E) / (b.E - a.E) : 0;
+      const mix = (k) => a[k] + (b[k] - a[k]) * f;
+      r = { t: mix("t"), gauge: mix("gauge"), climb: mix("climb"), soak: mix("soak"), out: mix("out"), sputter: 0 };
+    } else {
+      const s = (heat - E_END) / SPUTTER; // 0..1 through the sputter
+      const gauge = DP_FLOW * Math.exp(-3.2 * s);
+      const t = Math.min(last.t + (heat - E_END) / (C_POT + C_W * RESIDUAL), tSat(P_ATM + gauge));
+      r = { t, gauge, climb: 1 - 0.75 * s, soak: 1, out: last.out + 2.5 * s, sputter: s };
+    }
+    const boiler = WATER - Math.min(r.out, WATER - RESIDUAL);
+    const spill = Math.max(0, r.out - BED); // ml through the bed
+    const column = Math.min(1, spill / COLUMN); // how full the collector's column is
+    const coffee = Math.max(0, spill - COLUMN);
+    let stage;
+    if (heat < 0.05) stage = "cold";
+    else if (r.sputter > 0) stage = "sputtering · take it off";
+    else if (r.climb < 1) stage = "water rising in the funnel";
+    else if (r.soak < 1 && heat < E_ON) stage = r.soak < 0.04 ? "heating" : "soaking the grounds";
+    else if (r.sputter <= 0) stage = coffee < 0.5 ? "coffee in the column" : "brewing";
+    else stage = "sputtering · take it off";
+    return {
+      heat, temp: r.t, gauge: r.gauge, bar: r.gauge / 100, climb: r.climb, soak: r.soak,
+      boiler, coffee, column, sputter: r.sputter, stage,
+      level: G.levelFor(G.boilerVolume, boiler, G.D.boiler.floor, 54),
+      stemLevel: Math.min(BASKET, LEVEL0 + (BASKET - LEVEL0) * Math.min(1, r.climb)),
+      coffeeLevel: coffee > 0.05 ? G.levelFor(G.upperVolume, coffee, G.D.upper.floor, 128) : G.D.upper.floor,
+    };
+  }
+  return {
+    at, E_ON, E_END, E_MAX, T_ON: tOn, T_END: tEnd,
+    constants: { P_ATM, T0, WATER, BED, COLUMN, DP_FLOW, DP_CLIMB, C_POT, LEVEL0, RESIDUAL, HEAD0, YIELD: WATER - RESIDUAL - BED - COLUMN },
+  };
+}
+
+(() => {
+const P = {"origin":[210,374.964985077302],"scale":1.865328339283906,"azimuth":45,"elevation":26};
+const M = makeModel({ D, levelFor, boilerVolume, upperVolume, headspace });
+const root = document.querySelector(".moka");
+const svg = root.querySelector(".moka-svg");
+const el = {}; svg.querySelectorAll("[data-l]").forEach((n) => (el[n.dataset.l] = n));
+const pt = svg.querySelector('[data-l="pt"]');
+const dialEl = root.querySelector(".moka-dial"), ptr = dialEl.querySelector(".d-ptr"), arc = dialEl.querySelector(".d-arc");
+const out = root.querySelector(".moka-readout");
+const poly = (pts) => pathOf(pts.map((p) => iso(p, P)));
+const set = (k, pts) => el[k] && el[k].setAttribute("d", pts ? poly(pts) : "");
+const SPAN = 270 * DEG, START = -135 * DEG;
+let heat = 0, target = 0, frame = 0, last = 0, touring = true, clock = 0, idle = 0;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+if (still.matches) touring = false;
+function draw() {
+  const s = M.at(heat);
+  const w = liquid({ r0: 0, wall: boilerInR, kind: "o", z0: D.boiler.floor, level: s.level });
+  const wt = liquid({ r0: D.funnel.stem.r1, wall: boilerInR, kind: "o", z0: D.boiler.floor, level: s.level });
+  set("wtb", wt && wt.tops.back); set("wtf1", wt && wt.tops.front[0]); set("wtf2", wt && wt.tops.front[1]);
+  set("ws1", w && w.sections[0]); set("ws2", w && w.sections[1]);
+  const st = liquid({ r0: 0, wall: () => D.funnel.stem.r0, kind: "c", z0: D.funnel.stem.z0, level: s.sputter > 0 ? D.funnel.stem.z0 + (s.stemLevel - D.funnel.stem.z0) * (1 - s.sputter) : s.stemLevel });
+  set("ss1", st && st.sections[0]); set("ss2", st && st.sections[1]);
+  const b = D.funnel.bed, wz = b.z0 + (b.z1 - b.z0) * s.soak;
+  const dry = bandSections(0, b.r, b.z0, b.z1), wet = bandSections(0, b.r, b.z0, wz);
+  set("pd1", dry[0]); set("pd2", dry[1]); set("pw1", wet[0]); set("pw2", wet[1]);
+  set("pt", discTop(b.r, b.z1)); if (s.soak > 0.995) pt.setAttribute("data-wet", ""); else pt.removeAttribute("data-wet");
+  const c = liquid({ r0: D.column.r1, wall: upperInR, kind: "o", z0: D.upper.floor, level: s.coffeeLevel });
+  set("ctb", c && c.tops.back); set("ctf1", c && c.tops.front[0]); set("ctf2", c && c.tops.front[1]);
+  set("cs1", c && c.sections[0]); set("cs2", c && c.sections[1]);
+  const cc = s.column > 0 ? liquid({ r0: 0, wall: () => D.column.r0, kind: "c", z0: D.column.z0, level: D.column.z0 + (D.column.z1 - D.column.z0) * s.column }) : null;
+  set("cc1", cc && cc.sections[0]); set("cc2", cc && cc.sections[1]);
+  root.style.setProperty("--h", Math.min(1, heat / 6).toFixed(3));
+  const f = heat / M.E_MAX, a = START + f * SPAN;
+  ptr.setAttribute("transform", "rotate(" + (a / DEG).toFixed(1) + ")");
+  const ax = (t) => [(Math.sin(t) * 38).toFixed(2), (-Math.cos(t) * 38).toFixed(2)];
+  const [x0, y0] = ax(START), [x1, y1] = ax(a);
+  arc.setAttribute("d", f > 0.004 ? "M" + x0 + " " + y0 + "A38 38 0 " + (f * SPAN > Math.PI ? 1 : 0) + " 1 " + x1 + " " + y1 : "");
+  const text = Math.round(s.temp) + " °C · " + s.bar.toFixed(2) + " bar";
+  out.innerHTML = "<b>" + s.stage + "</b>" + text + " · " + Math.round(s.coffee) + " ml coffee";
+  return s;
+}
+function announce() { const s = M.at(target); dialEl.setAttribute("aria-valuenow", String(Math.round(target))); dialEl.setAttribute("aria-valuetext", Math.round(target) + " kilojoules: " + Math.round(s.temp) + " degrees, " + s.stage); }
+const tourAt = (t) => { const c = t % 22; return c < 15 ? (c / 15) * M.E_MAX : c < 18 ? M.E_MAX : M.E_MAX * (1 - (c - 18) / 4); };
+function tick(now) {
+  const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60; last = now;
+  if (touring) { clock += dt; target = tourAt(clock); }
+  heat = still.matches ? target : heat + (target - heat) * (1 - Math.exp(-dt / 0.22));
+  if (Math.abs(target - heat) < 0.01) heat = target;
+  draw();
+  frame = touring || heat !== target ? requestAnimationFrame(tick) : 0;
+}
+const run = () => { if (!frame) { last = 0; frame = requestAnimationFrame(tick); } };
+const steer = (v) => { touring = false; target = Math.max(0, Math.min(M.E_MAX, v)); announce(); clearTimeout(idle); idle = setTimeout(() => { if (!still.matches) { touring = true; clock = (target / M.E_MAX) * 15; run(); } }, 6000); run(); };
+const angleOf = (e) => { const r = dialEl.getBoundingClientRect(); return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))); };
+let drag = null;
+dialEl.addEventListener("pointerdown", (e) => { dialEl.setPointerCapture(e.pointerId); drag = { a: angleOf(e), v: touring ? heat : target }; steer(drag.v); e.preventDefault(); });
+dialEl.addEventListener("pointermove", (e) => { if (!drag) return; let d = angleOf(e) - drag.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; drag.a += d; drag.v += (d / SPAN) * M.E_MAX; steer(drag.v); });
+const end = () => { drag = null; }; dialEl.addEventListener("pointerup", end); dialEl.addEventListener("pointercancel", end);
+dialEl.addEventListener("keydown", (e) => {
+  const base = touring ? heat : target, step = e.shiftKey ? 5 : 1;
+  const map = { ArrowRight: base + step, ArrowUp: base + step, ArrowLeft: base - step, ArrowDown: base - step, PageUp: base + 10, PageDown: base - 10, Home: 0, End: M.E_MAX };
+  if (!(e.key in map)) return; e.preventDefault(); steer(map[e.key]);
+});
+draw(); announce();
+if (touring) setTimeout(run, 1400);
+})();
+</script>
+</body>
+</html>
