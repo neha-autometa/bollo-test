@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOLLO — Stovetop Moka Pot</title>
+<style>
+  :root {
+    --ink: #1f1a17;
+    --ink-soft: #5b514b;
+    --paper: #f6f1ea;
+    --paper-deep: #ece3d6;
+    --steel: #9aa1a6;
+    --accent: #b5452a;
+    --accent-deep: #8e3420;
+    --line: #d9cdbd;
+    --radius: 10px;
+    --max: 1120px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; margin: 0; }
+  h2 { font-size: clamp(1.9rem, 3.5vw, 2.6rem); }
+  .eyebrow {
+    font-size: .78rem; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin: 0 0 12px;
+  }
+  .lede { color: var(--ink-soft); max-width: 56ch; font-size: 1.08rem; }
+  section { padding: 96px 0; }
+  section + section { border-top: 1px solid var(--line); }
+
+  /* Nav */
+  header.nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(246, 241, 234, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-family: var(--serif); font-weight: 700; letter-spacing: .22em; font-size: 1.15rem; text-decoration: none; }
+  nav ul { list-style: none; display: flex; gap: 28px; margin: 0; padding: 0; }
+  nav a { text-decoration: none; font-size: .92rem; color: var(--ink-soft); }
+  nav a:hover { color: var(--ink); }
+  .btn {
+    display: inline-block; border: 0; cursor: pointer;
+    background: var(--accent); color: #fff; text-decoration: none;
+    font: 600 .95rem var(--sans); padding: 13px 22px; border-radius: 999px;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .btn:hover { background: var(--accent-deep); }
+  .btn:active { transform: translateY(1px); }
+  .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .btn.ghost:hover { background: var(--ink); color: var(--paper); }
+  .nav .btn { padding: 9px 18px; font-size: .88rem; }
+  @media (max-width: 760px) { nav ul { display: none; } }
+
+  /* Hero */
+  .hero { padding: 72px 0 96px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .hero h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); letter-spacing: -.01em; }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero .lede { margin: 22px 0 32px; }
+  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .pot-stage {
+    position: relative; aspect-ratio: 1 / 1;
+    background: radial-gradient(circle at 50% 58%, var(--paper-deep) 0 58%, transparent 58.5%);
+    display: grid; place-items: center;
+  }
+  .pot-stage svg { width: 78%; height: auto; overflow: visible; }
+  .steam path { stroke: var(--steel); stroke-width: 3; fill: none; stroke-linecap: round; opacity: 0; animation: steam 4s ease-in-out infinite; }
+  .steam path:nth-child(2) { animation-delay: 1.3s; }
+  .steam path:nth-child(3) { animation-delay: 2.6s; }
+  @keyframes steam {
+    0% { opacity: 0; transform: translateY(10px); }
+    30% { opacity: .7; }
+    100% { opacity: 0; transform: translateY(-26px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .steam path { animation: none; opacity: .5; } html { scroll-behavior: auto; } }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } .pot-stage { max-width: 440px; margin: 0 auto; width: 100%; } }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; counter-reset: step; }
+  .step { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+  .step svg { width: 56px; height: 56px; margin-bottom: 18px; }
+  .step h3 { font-size: 1.4rem; margin-bottom: 8px; }
+  .step h3::before { counter-increment: step; content: "0" counter(step) "  "; color: var(--accent); font-family: var(--sans); font-size: .85rem; font-weight: 600; letter-spacing: .1em; vertical-align: middle; margin-right: 6px; }
+  .step p { margin: 0; color: var(--ink-soft); }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+
+  /* Sizes */
+  .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+  .size {
+    border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
+    padding: 32px 28px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .size .mini { height: 150px; display: flex; align-items: flex-end; margin-bottom: 20px; }
+  .size h3 { font-size: 1.6rem; }
+  .size .tag { color: var(--ink-soft); margin: 6px 0 18px; font-size: .95rem; }
+  .size dl { margin: 0 0 24px; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-size: .9rem; text-align: left; }
+  .size dt { color: var(--ink-soft); }
+  .size dd { margin: 0; text-align: right; font-weight: 600; }
+  .size .btn { margin-top: auto; }
+  .note { font-size: .85rem; color: var(--ink-soft); margin-top: 20px; }
+  @media (max-width: 860px) { .sizes { grid-template-columns: 1fr; } }
+
+  /* Guide */
+  .guide { display: grid; grid-template-columns: 1fr 1.4fr; gap: 56px; align-items: start; }
+  .guide-controls { display: flex; gap: 10px; margin-top: 24px; }
+  .guide-controls button { font: 500 .85rem var(--sans); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; color: var(--ink-soft); }
+  .guide-controls button:hover { border-color: var(--ink); color: var(--ink); }
+  .accordion { border-top: 1px solid var(--line); }
+  .acc-item { border-bottom: 1px solid var(--line); }
+  .acc-item h3 { font-size: 1rem; font-family: var(--sans); }
+  .acc-btn {
+    width: 100%; display: flex; align-items: center; gap: 16px;
+    background: none; border: 0; padding: 22px 0; cursor: pointer; text-align: left;
+    font: 600 1.08rem var(--sans); color: var(--ink);
+  }
+  .acc-btn .num { font-family: var(--serif); color: var(--accent); font-size: 1.3rem; width: 28px; flex: none; }
+  .acc-btn .chev { margin-left: auto; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid currentColor; position: relative; transition: transform .25s ease; }
+  .acc-btn .chev::before, .acc-btn .chev::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%); }
+  .acc-btn .chev::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform .25s ease; }
+  .acc-btn[aria-expanded="true"] .chev::after { transform: translate(-50%, -50%) rotate(0deg); }
+  .acc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .acc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  .acc-panel > div { overflow: hidden; }
+  .acc-panel.open { grid-template-rows: 1fr; }
+  .acc-panel p { margin: 0 0 22px 44px; color: var(--ink-soft); max-width: 60ch; }
+  .acc-panel .tip { display: block; margin: 0 0 22px 44px; padding: 12px 14px; background: var(--paper-deep); border-radius: 8px; font-size: .9rem; color: var(--ink); max-width: 60ch; }
+  @media (max-width: 860px) { .guide { grid-template-columns: 1fr; gap: 24px; } }
+
+  /* Order */
+  .order { background: var(--ink); color: var(--paper); }
+  .order .eyebrow { color: #e3896f; }
+  .order .lede { color: #c9bfb5; }
+  .order-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 56px; align-items: start; }
+  form { background: #2a2420; border-radius: var(--radius); padding: 32px; display: grid; gap: 18px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 6px; color: #e8e0d6; }
+  input, select, textarea {
+    width: 100%; font: 1rem var(--sans); color: var(--paper);
+    background: #1a1613; border: 1px solid #4a403a; border-radius: 8px; padding: 12px 14px;
+  }
+  textarea { resize: vertical; min-height: 84px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #e3896f; box-shadow: 0 0 0 3px rgba(227, 137, 111, .25); }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-size: .85rem; font-weight: 600; margin-bottom: 8px; color: #e8e0d6; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .choice span {
+    display: block; text-align: center; padding: 12px 8px; border-radius: 8px;
+    border: 1px solid #4a403a; cursor: pointer; font-weight: 600; transition: all .15s ease;
+  }
+  .choice span small { display: block; font-weight: 400; color: #a99d92; font-size: .78rem; }
+  .choice input:checked + span { border-color: #e3896f; background: rgba(227, 137, 111, .12); }
+  .choice input:focus-visible + span { box-shadow: 0 0 0 3px rgba(227, 137, 111, .35); }
+  .error { color: #f2a28c; font-size: .82rem; margin-top: 6px; min-height: 0; }
+  .invalid { border-color: #f2a28c !important; }
+  .form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .form-foot small { color: #a99d92; }
+  .success {
+    background: #2a2420; border-radius: var(--radius); padding: 40px 32px; text-align: center;
+    border: 1px solid #4a403a;
+  }
+  .success svg { width: 64px; height: 64px; margin-bottom: 16px; }
+  .success h3 { font-size: 1.8rem; margin-bottom: 10px; }
+  .success p { color: #c9bfb5; margin: 0 auto 24px; max-width: 42ch; }
+  .success .btn.ghost { color: var(--paper); box-shadow: inset 0 0 0 1.5px var(--paper); }
+  .success .btn.ghost:hover { background: var(--paper); color: var(--ink); }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) { .order-grid { grid-template-columns: 1fr; gap: 32px; } .row { grid-template-columns: 1fr; } }
+  @media (max-width: 460px) { .choices { grid-template-columns: 1fr; } form { padding: 22px; } }
+
+  footer { padding: 36px 0; font-size: .9rem; color: var(--ink-soft); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" class="logo">BOLLO</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#sizes">Sizes</a></li>
+        <li><a href="#guide">Brewing guide</a></li>
+      </ul>
+    </nav>
+    <a href="#order" class="btn">Order</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Stovetop moka pot</p>
+        <h1>Coffee made by <em>heat</em>, pressure and a little patience.</h1>
+        <p class="lede">BOLLO is an eight-sided aluminium moka pot for gas and electric hobs. Water below, coffee in the middle, a strong cup collecting at the top. No pods, no plug, no screen.</p>
+        <div class="actions">
+          <a href="#order" class="btn">Order a BOLLO</a>
+          <a href="#how" class="btn ghost">See how it works</a>
+        </div>
+      </div>
+
+      <div class="pot-stage" aria-hidden="true">
+        <svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="metal" x1="0" x2="1">
+              <stop offset="0" stop-color="#7d858b"/>
+              <stop offset=".35" stop-color="#d4d9dc"/>
+              <stop offset=".55" stop-color="#f1f3f4"/>
+              <stop offset="1" stop-color="#868e94"/>
+            </linearGradient>
+            <linearGradient id="metalDark" x1="0" x2="1">
+              <stop offset="0" stop-color="#5f676d"/>
+              <stop offset=".45" stop-color="#b9bfc3"/>
+              <stop offset="1" stop-color="#6a7278"/>
+            </linearGradient>
+          </defs>
+          <g class="steam">
+            <path d="M142 46 q-8 -10 0 -20 q8 -10 0 -20"/>
+            <path d="M156 50 q-8 -10 0 -20 q8 -10 0 -20"/>
+            <path d="M128 50 q-8 -10 0 -20 q8 -10 0 -20"/>
+          </g>
+          <!-- lid knob -->
+          <rect x="108" y="52" width="24" height="10" rx="4" fill="#1f1a17"/>
+          <!-- lid -->
+          <path d="M70 72 L170 72 L162 62 L78 62 Z" fill="url(#metalDark)"/>
+          <!-- spout -->
+          <path d="M70 76 L46 70 L54 88 L72 96 Z" fill="url(#metalDark)"/>
+          <!-- upper chamber: tapers inward to waist -->
+          <path d="M70 72 L170 72 L160 152 L80 152 Z" fill="url(#metal)"/>
+          <!-- facet lines upper -->
+          <path d="M98 72 L104 152 M142 72 L136 152 M120 72 L120 152" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"/>
+          <!-- handle -->
+          <path d="M168 84 L200 84 Q208 84 206 94 L190 158 Q188 166 180 164 L172 162" fill="none" stroke="#1f1a17" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+          <!-- waist band -->
+          <rect x="76" y="150" width="88" height="12" rx="2" fill="#b5452a"/>
+          <!-- lower chamber: widens outward -->
+          <path d="M80 162 L160 162 L176 262 L64 262 Z" fill="url(#metal)"/>
+          <path d="M104 162 L98 262 M136 162 L142 262 M120 162 L120 262" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"/>
+          <!-- safety valve -->
+          <circle cx="146" cy="212" r="6" fill="url(#metalDark)" stroke="#5f676d" stroke-width="1"/>
+          <!-- base -->
+          <rect x="60" y="262" width="120" height="6" rx="2" fill="#5f676d"/>
+          <!-- hob -->
+          <ellipse cx="120" cy="282" rx="96" ry="9" fill="#1f1a17" opacity=".12"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2>Three chambers, one direction.</h2>
+      <p class="lede">A moka pot has no pump. The stove does the work: it heats the water, the water makes steam, and the steam pushes the water up through the coffee.</p>
+
+      <div class="steps">
+        <article class="step">
+          <svg viewBox="0 0 56 56" aria-hidden="true">
+            <path d="M28 8 C38 20 42 26 42 34 A14 14 0 0 1 14 34 C14 26 20 22 22 14 C26 20 28 22 28 8 Z" fill="none" stroke="#b5452a" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M28 30 C32 34 34 36 34 40 A6 6 0 0 1 22 40 C22 36 26 34 28 30 Z" fill="#b5452a"/>
+          </svg>
+          <h3>Heat</h3>
+          <p>Fill the base with water up to the valve and set it on a medium-low flame. As the water warms, the air and vapour trapped above it begin to expand.</p>
+        </article>
+        <article class="step">
+          <svg viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="30" r="18" fill="none" stroke="#b5452a" stroke-width="3"/>
+            <path d="M28 30 L38 20" stroke="#1f1a17" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="28" cy="30" r="3" fill="#1f1a17"/>
+            <path d="M22 8 h12" stroke="#b5452a" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <h3>Pressure</h3>
+          <p>That expanding pocket presses down on the water and forces it up the funnel, through the bed of ground coffee and the filter plate, extracting as it goes.</p>
+        </article>
+        <article class="step">
+          <svg viewBox="0 0 56 56" aria-hidden="true">
+            <path d="M12 24 h28 v10 a12 12 0 0 1 -12 12 h-4 a12 12 0 0 1 -12 -12 Z" fill="none" stroke="#b5452a" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M40 27 h3 a5 5 0 0 1 0 10 h-4" fill="none" stroke="#b5452a" stroke-width="3"/>
+            <path d="M22 8 q-4 5 0 10 M30 8 q-4 5 0 10" fill="none" stroke="#1f1a17" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <h3>Pour</h3>
+          <p>Coffee rises through the central column into the upper chamber. When the flow turns pale and starts to sputter, take it off the heat, stir, and pour.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sizes -->
+  <section id="sizes">
+    <div class="wrap">
+      <p class="eyebrow">Sizes</p>
+      <h2>One shape, three sizes.</h2>
+      <p class="lede">"Cup" here means a small espresso-style cup, not a mug. Pick the size for the number of short coffees you usually make at once; a moka pot works best filled to its line, not half-full.</p>
+
+      <div class="sizes">
+        <article class="size">
+          <div class="mini" aria-hidden="true">
+            <svg width="54" height="90" viewBox="0 0 240 300"><use href="#mini-pot"/></svg>
+          </div>
+          <h3>BOLLO 1</h3>
+          <p class="tag">One cup, for one person.</p>
+          <dl>
+            <dt>Makes</dt><dd>1 cup</dd>
+            <dt>Best for</dt><dd>A solo morning</dd>
+          </dl>
+          <a href="#order" class="btn ghost" data-size="1">Choose 1-cup</a>
+        </article>
+        <article class="size">
+          <div class="mini" aria-hidden="true">
+            <svg width="78" height="120" viewBox="0 0 240 300"><use href="#mini-pot"/></svg>
+          </div>
+          <h3>BOLLO 3</h3>
+          <p class="tag">Three cups, for one or two.</p>
+          <dl>
+            <dt>Makes</dt><dd>3 cups</dd>
+            <dt>Best for</dt><dd>Two people, or one with milk</dd>
+          </dl>
+          <a href="#order" class="btn ghost" data-size="3">Choose 3-cup</a>
+        </article>
+        <article class="size">
+          <div class="mini" aria-hidden="true">
+            <svg width="100" height="150" viewBox="0 0 240 300"><use href="#mini-pot"/></svg>
+          </div>
+          <h3>BOLLO 6</h3>
+          <p class="tag">Six cups, for the table.</p>
+          <dl>
+            <dt>Makes</dt><dd>6 cups</dd>
+            <dt>Best for</dt><dd>A household or guests</dd>
+          </dl>
+          <a href="#order" class="btn ghost" data-size="6">Choose 6-cup</a>
+        </article>
+      </div>
+
+      <!-- shared simplified pot symbol for the size cards -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <g id="mini-pot">
+            <rect x="108" y="52" width="24" height="10" rx="4" fill="#1f1a17"/>
+            <path d="M70 72 L170 72 L162 62 L78 62 Z" fill="#8e969b"/>
+            <path d="M70 76 L46 70 L54 88 L72 96 Z" fill="#8e969b"/>
+            <path d="M70 72 L170 72 L160 152 L80 152 Z" fill="#c3c9cd"/>
+            <path d="M168 84 L200 84 Q208 84 206 94 L190 158 Q188 166 180 164 L172 162" fill="none" stroke="#1f1a17" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+            <rect x="76" y="150" width="88" height="12" rx="2" fill="#b5452a"/>
+            <path d="M80 162 L160 162 L176 262 L64 262 Z" fill="#c3c9cd"/>
+            <rect x="60" y="262" width="120" height="6" rx="2" fill="#5f676d"/>
+          </g>
+        </defs>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Brewing guide -->
+  <section id="guide">
+    <div class="wrap guide">
+      <div>
+        <p class="eyebrow">Brewing guide</p>
+        <h2>Six steps to a good pot.</h2>
+        <p class="lede">The same method works for every size. Open a step for the detail.</p>
+        <div class="guide-controls">
+          <button type="button" id="expandAll">Expand all</button>
+          <button type="button" id="collapseAll">Collapse all</button>
+        </div>
+      </div>
+
+      <div class="accordion" id="accordion">
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p1" id="b1"><span class="num">1</span>Fill the base with water<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p1" role="region" aria-labelledby="b1"><div>
+            <p>Unscrew the pot and pour water into the base, stopping just below the safety valve. Never cover the valve: it is what releases pressure if something blocks the flow.</p>
+            <span class="tip">Starting with water that is already hot shortens the time the coffee sits over the flame and can reduce bitterness. Handle the base with a cloth if you do.</span>
+          </div></div>
+        </div>
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p2" id="b2"><span class="num">2</span>Fill the funnel with coffee<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p2" role="region" aria-labelledby="b2"><div>
+            <p>Drop the funnel basket into the base and fill it with ground coffee, a little coarser than espresso and finer than drip. Fill it to the rim and level it off with a finger.</p>
+            <span class="tip">Don't tamp. Packing the grounds down makes it harder for water to pass through.</span>
+          </div></div>
+        </div>
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p3" id="b3"><span class="num">3</span>Wipe the rim and screw it shut<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p3" role="region" aria-labelledby="b3"><div>
+            <p>Brush any loose grounds off the rim of the base so the gasket seals evenly. Screw the top on firmly, holding the pot by the body rather than the handle.</p>
+          </div></div>
+        </div>
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p4" id="b4"><span class="num">4</span>Heat gently with the lid open<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p4" role="region" aria-labelledby="b4"><div>
+            <p>Set the pot on a medium-low heat. On gas, keep the flame smaller than the base so it doesn't lick the handle. Leaving the lid open lets you watch for the first coffee.</p>
+          </div></div>
+        </div>
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p5" id="b5"><span class="num">5</span>Take it off at the first sputter<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p5" role="region" aria-labelledby="b5"><div>
+            <p>Coffee will start to rise in a steady, dark stream. When it turns pale gold and begins to gurgle, lift the pot off the heat and close the lid.</p>
+            <span class="tip">Running the base under cold water for a moment stops the extraction quickly, so the last bitter drops don't make it into the cup.</span>
+          </div></div>
+        </div>
+        <div class="acc-item">
+          <h3><button class="acc-btn" aria-expanded="false" aria-controls="p6" id="b6"><span class="num">6</span>Stir, pour, then rinse<span class="chev" aria-hidden="true"></span></button></h3>
+          <div class="acc-panel" id="p6" role="region" aria-labelledby="b6"><div>
+            <p>Give the coffee in the upper chamber a quick stir to even it out, then pour. Once the pot has cooled, rinse every part with warm water and let it air-dry apart.</p>
+            <span class="tip">Aluminium shouldn't go in the dishwasher. Skip the soap too; plain water is enough.</span>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order -->
+  <section id="order" class="order">
+    <div class="wrap order-grid">
+      <div>
+        <p class="eyebrow">Order</p>
+        <h2>Reserve your BOLLO.</h2>
+        <p class="lede">Choose a size and tell us where to send it. This is a concept page: the form doesn't send anything or take payment. It only shows what ordering would look like.</p>
+      </div>
+
+      <div>
+        <form id="orderForm" novalidate>
+          <fieldset>
+            <legend>Size</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="size" value="1"><span>1 cup<small>Solo</small></span></label>
+              <label class="choice"><input type="radio" name="size" value="3" checked><span>3 cup<small>For two</small></span></label>
+              <label class="choice"><input type="radio" name="size" value="6"><span>6 cup<small>For the table</small></span></label>
+            </div>
+          </fieldset>
+
+          <div class="row">
+            <div>
+              <label for="name">Full name</label>
+              <input id="name" name="name" autocomplete="name" required>
+              <div class="error" id="name-error"></div>
+            </div>
+            <div>
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
+              <div class="error" id="email-error"></div>
+            </div>
+          </div>
+
+          <div>
+            <label for="address">Delivery address</label>
+            <textarea id="address" name="address" autocomplete="street-address" required></textarea>
+            <div class="error" id="address-error"></div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="qty">Quantity</label>
+              <select id="qty" name="qty">
+                <option>1</option><option>2</option><option>3</option><option>4</option>
+              </select>
+            </div>
+            <div>
+              <label for="hob">Your hob</label>
+              <select id="hob" name="hob">
+                <option>Gas</option>
+                <option>Electric coil</option>
+                <option>Ceramic</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-foot">
+            <small>No payment is taken.</small>
+            <button type="submit" class="btn">Place order</button>
+          </div>
+        </form>
+
+        <div class="success" id="success" hidden tabindex="-1" role="status">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="29" fill="none" stroke="#e3896f" stroke-width="3"/>
+            <path d="M20 33 l8 8 l16 -18" fill="none" stroke="#e3896f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3>Order received.</h3>
+          <p id="successText"></p>
+          <button type="button" class="btn ghost" id="again">Place another order</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Concept project</span>
+    <span>BOLLO is a fictional product.</span>
+  </div>
+</footer>
+
+<script>
+  // Accordion
+  const buttons = document.querySelectorAll('.acc-btn');
+  function setOpen(btn, open) {
+    btn.setAttribute('aria-expanded', String(open));
+    document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('open', open);
+  }
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    setOpen(btn, btn.getAttribute('aria-expanded') !== 'true');
+  }));
+  setOpen(buttons[0], true);
+  document.getElementById('expandAll').addEventListener('click', () => buttons.forEach(b => setOpen(b, true)));
+  document.getElementById('collapseAll').addEventListener('click', () => buttons.forEach(b => setOpen(b, false)));
+
+  // Size cards preselect the form
+  document.querySelectorAll('[data-size]').forEach(link => link.addEventListener('click', () => {
+    const radio = document.querySelector(`input[name="size"][value="${link.dataset.size}"]`);
+    if (radio) radio.checked = true;
+  }));
+
+  // Order form
+  const form = document.getElementById('orderForm');
+  const success = document.getElementById('success');
+  const fields = {
+    name: v => v.trim().length >= 2 || 'Please enter your name.',
+    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || 'Please enter a valid email address.',
+    address: v => v.trim().length >= 8 || 'Please enter a delivery address.'
+  };
+  function validate(id) {
+    const el = document.getElementById(id);
+    const result = fields[id](el.value);
+    const msg = result === true ? '' : result;
+    document.getElementById(id + '-error').textContent = msg;
+    el.classList.toggle('invalid', !!msg);
+    el.setAttribute('aria-invalid', String(!!msg));
+    if (msg) el.setAttribute('aria-describedby', id + '-error'); else el.removeAttribute('aria-describedby');
+    return !msg;
+  }
+  Object.keys(fields).forEach(id => {
+    document.getElementById(id).addEventListener('blur', () => validate(id));
+    document.getElementById(id).addEventListener('input', e => {
+      if (e.target.classList.contains('invalid')) validate(id);
+    });
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const results = Object.keys(fields).map(validate);
+    if (results.includes(false)) {
+      document.querySelector('.invalid').focus();
+      return;
+    }
+    const data = new FormData(form);
+    const qty = Number(data.get('qty'));
+    const size = data.get('size');
+    const first = data.get('name').trim().split(/\s+/)[0];
+    document.getElementById('successText').textContent =
+      `Thanks, ${first}. Your order for ${qty} × BOLLO ${size}-cup is noted. ` +
+      `In a real shop, a confirmation would go to ${data.get('email').trim()}.`;
+    form.hidden = true;
+    success.hidden = false;
+    success.focus();
+  });
+  document.getElementById('again').addEventListener('click', () => {
+    form.reset();
+    success.hidden = true;
+    form.hidden = false;
+    document.getElementById('name').focus();
+  });
+</script>
+</body>
+</html>
